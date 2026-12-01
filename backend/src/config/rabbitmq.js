@@ -2,6 +2,13 @@ import amqp from "amqplib";
 
 export const EXCHANGE = "orders.exchange";
 export const DLX = "orders.dlx";
+export const RETRY_EXCHANGE = "orders.retry";
+
+export const RETRY_TIERS = [
+  { queue: "order.retry.5s", routingKey: "order.retry.1", delay: 5000 },
+  { queue: "order.retry.30s", routingKey: "order.retry.2", delay: 30000 },
+  { queue: "order.retry.2m", routingKey: "order.retry.3", delay: 120000 },
+];
 
 export const ROUTING_KEYS = {
   ORDER_CREATED: "order.created",
@@ -51,6 +58,20 @@ const setupTopology = async (ch) => {
     EXCHANGE,
     ROUTING_KEYS.ORDER_CREATED,
   );
+
+  await ch.assertExchange(RETRY_EXCHANGE, "direct", { durable: true });
+
+   for (const tier of RETRY_TIERS) {
+    await ch.assertQueue(tier.queue, {
+      durable: true,
+      arguments: {
+        "x-message-ttl": tier.delay,
+        "x-dead-letter-exchange": EXCHANGE,
+        "x-dead-letter-routing-key": ROUTING_KEYS.ORDER_CREATED,
+      },
+    });
+    await ch.bindQueue(tier.queue, RETRY_EXCHANGE, tier.routingKey);
+  }
 };
 
 export const scheduleReconnect = () => {
