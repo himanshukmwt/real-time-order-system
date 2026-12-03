@@ -12,6 +12,8 @@ import {
 import { deleteByPrefix } from "../utils/cache.utils.js";
 import { setOrderStatusCache } from "../utils/orderStatus.utils.js";
 
+import { notifyOrderStatus } from "../services/notification.service.js";
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const MAX_RETRIES = RETRY_TIERS.length;
@@ -67,6 +69,8 @@ const transition = async (order, from, to) => {
 
   await setOrderStatusCache(order.id, order.userId, to);
   console.log(`Order ${order.id}: ${to}`);
+
+  notifyOrderStatus(order, to);
   return true;
 };
 
@@ -79,7 +83,6 @@ const handlePaymentFailure = async (order) => {
 
     if (updated.count !== 1) return false;
 
-    // Stock wapas, sorted order mein (deadlock se bachne ke liye)
     const sortedItems = [...order.items].sort((a, b) =>
       a.productId.localeCompare(b.productId)
     );
@@ -96,6 +99,7 @@ const handlePaymentFailure = async (order) => {
   if (failed) {
     await setOrderStatusCache(order.id, order.userId, "FAILED");
     await deleteByPrefix("products:"); // stock badla, product cache purana
+    notifyOrderStatus(order, "FAILED");
     console.log(`Order ${order.id}: payment FAILED, stock restored`);
   }
 };
@@ -145,9 +149,17 @@ const NEXT_STEPS = [
 
 
 const processOrder = async (orderId) => {
+  // const order = await prisma.order.findUnique({
+  //   where: { id: orderId },
+  //   include: { items: true },
+  // });
+
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    include: { items: true },
+    include: {
+      user: { select: { name: true, email: true } },
+      items: { include: { product: { select: { name: true } } } },
+    },
   });
 
   if (!order) {
@@ -258,3 +270,9 @@ const startConsumer = async (ch) => {
 
   console.log(`Worker listening on ${QUEUES.ORDER_PROCESSING}`);
 };
+
+onRabbitReady(startConsumer);
+
+connectRabbitMQ().catch((err) =>
+  console.error("Worker RabbitMQ connect failed:", err.message)
+);
