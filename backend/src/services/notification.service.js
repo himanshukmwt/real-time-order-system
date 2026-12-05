@@ -9,6 +9,8 @@ export const notifyOrderStatus = async (order, status) => {
     if (!order.user?.email) return;
 
     const { subject, html } = buildTemplate(order);
+
+     await sleep(5000);
     await sendEmail({ to: order.user.email, subject, html });
     console.log(`Email sent: order ${order.id} (${status}) -> ${order.user.email}`);
   } catch (err) {
