@@ -45,9 +45,13 @@ app.use("/api/cart", cartRoutes);
 // Order Routes
 app.use("/api/orders", orderRoutes);
 
-// Restaurant, Owner, and Admin Routes
+// Restaurant Routes 
 app.use("/api/restaurants", restaurantRoutes);
+
+//Owner Routes
 app.use("/api/owner", ownerRoutes);
+
+// Admin Routes
 app.use("/api/admin", adminRoutes);
 
 // Centralized Error Handler
