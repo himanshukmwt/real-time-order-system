@@ -1,13 +1,42 @@
 import prisma from "../lib/prisma.js";
 import { getCache, setCache, deleteByPrefix } from "../utils/cache.utils.js";
 
-export const getAllProducts = async () => {
-  const key = "products:all";
+const assertOwnerCanAccessProduct = async (userId, productRestaurantId) => {
+  const restaurant = await prisma.restaurant.findUnique({
+    where: { ownerId: userId },
+    select: { id: true },
+  });
+
+  if (!restaurant || restaurant.id !== productRestaurantId) {
+    const error = new Error("Access forbidden. You do not own this product.");
+    error.statusCode = 403;
+    throw error;
+  }
+};
+
+export const getAllProducts = async ({ restaurantId } = {}) => {
+  const cleanRestaurantId =
+    typeof restaurantId === "string" && restaurantId.trim()
+      ? restaurantId.trim()
+      : null;
+
+  const key = cleanRestaurantId
+    ? `products:list:restaurant:${cleanRestaurantId}`
+    : "products:list:all";
 
   const cached = await getCache(key);
-  if (cached) return cached; 
+  if (cached) return cached;
 
   const products = await prisma.product.findMany({
+    where: {
+      restaurant: { status: "APPROVED" },
+      ...(cleanRestaurantId ? { restaurantId: cleanRestaurantId } : {}),
+    },
+    include: {
+      restaurant: {
+        select: { id: true, name: true, isOpen: true },
+      },
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -23,13 +52,21 @@ export const getProductById = async (id) => {
   }
 
   const cleanId = id.trim();
-  const key = `products:${cleanId}`;
+  const key = `products:detail:${cleanId}`;
 
   const cached = await getCache(key);
   if (cached) return cached;
 
-  const product = await prisma.product.findUnique({
-    where: { id: cleanId },
+  const product = await prisma.product.findFirst({
+    where: {
+      id: cleanId,
+      restaurant: { status: "APPROVED" },
+    },
+    include: {
+      restaurant: {
+        select: { id: true, name: true, isOpen: true },
+      },
+    },
   });
 
   if (!product) {
@@ -41,14 +78,18 @@ export const getProductById = async (id) => {
   return product;
 };
 
-export const createProduct = async ({
-  name,
-  description,
-  price,
-  category,
-  imageUrl,
-  stock = 0,
-}) => {
+export const createProduct = async (
+  {
+    name,
+    description,
+    price,
+    category,
+    imageUrl,
+    stock = 0,
+    restaurantId,
+  },
+  currentUser
+) => {
   // 1. Name validation
   if (!name || typeof name !== "string" || !name.trim()) {
     const error = new Error("Product name is required and must be a non-empty string");
@@ -72,9 +113,52 @@ export const createProduct = async ({
     throw error;
   }
 
-  // 4. Create product in database
+  // 4. Resolve and authorize restaurant ownership
+  let resolvedRestaurantId;
+  if (currentUser?.role === "OWNER") {
+    const ownerRestaurant = await prisma.restaurant.findUnique({
+      where: { ownerId: currentUser.userId },
+      select: { id: true, status: true },
+    });
+
+    if (!ownerRestaurant) {
+      const error = new Error("Restaurant not found for this owner");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    if (ownerRestaurant.status !== "APPROVED") {
+      const error = new Error("Your restaurant must be approved before creating products");
+      error.statusCode = 403;
+      throw error;
+    }
+
+    resolvedRestaurantId = ownerRestaurant.id;
+  } else {
+    if (!restaurantId || typeof restaurantId !== "string" || !restaurantId.trim()) {
+      const error = new Error("restaurantId is required");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const targetRestaurant = await prisma.restaurant.findUnique({
+      where: { id: restaurantId.trim() },
+      select: { id: true },
+    });
+
+    if (!targetRestaurant) {
+      const error = new Error("Restaurant not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    resolvedRestaurantId = targetRestaurant.id;
+  }
+
+  // 5. Create product in database
   const newProduct = await prisma.product.create({
     data: {
+      restaurantId: resolvedRestaurantId,
       name: name.trim(),
       description: description && typeof description === "string" ? description.trim() : null,
       price: parsedPrice,
@@ -83,12 +167,12 @@ export const createProduct = async ({
       imageUrl: imageUrl && typeof imageUrl === "string" ? imageUrl.trim() : null,
     },
   });
-   await deleteByPrefix("products:");
+  await deleteByPrefix("products:");
   return newProduct;
 };
 
 
-export const updateProduct = async (id, updateData) => {
+export const updateProduct = async (id, updateData, currentUser) => {
   if (!id || typeof id !== "string" || !id.trim()) {
     const error = new Error("Invalid product ID");
     error.statusCode = 400;
@@ -104,6 +188,10 @@ export const updateProduct = async (id, updateData) => {
     const error = new Error("Product not found");
     error.statusCode = 404;
     throw error;
+  }
+
+  if (currentUser?.role === "OWNER") {
+    await assertOwnerCanAccessProduct(currentUser.userId, existingProduct.restaurantId);
   }
 
   const dataToUpdate = {};
@@ -166,7 +254,7 @@ export const updateProduct = async (id, updateData) => {
   return updatedProduct;
 };
 
-export const deleteProduct = async (id) => {
+export const deleteProduct = async (id, currentUser) => {
   if (!id || typeof id !== "string" || !id.trim()) {
     const error = new Error("Invalid product ID");
     error.statusCode = 400;
@@ -182,6 +270,10 @@ export const deleteProduct = async (id) => {
     const error = new Error("Product not found");
     error.statusCode = 404;
     throw error;
+  }
+
+  if (currentUser?.role === "OWNER") {
+    await assertOwnerCanAccessProduct(currentUser.userId, existingProduct.restaurantId);
   }
 
   // Relational safety check

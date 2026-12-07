@@ -44,9 +44,36 @@ export const createOrderFromCart = async (userId) => {
     throw error;
   }
 
+  const restaurantIds = new Set(
+    cart.items.map((item) => item.product?.restaurantId).filter(Boolean)
+  );
+  if (restaurantIds.size !== 1) {
+    const error = new Error("Clear your cart to order from another restaurant");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const restaurantId = cart.items[0].product.restaurantId;
   const productIds = cart.items.map((item) => item.productId);
 
   const order = await prisma.$transaction(async (tx) => {
+    const restaurant = await tx.restaurant.findUnique({
+      where: { id: restaurantId },
+      select: { id: true, status: true, isOpen: true },
+    });
+
+    if (!restaurant || restaurant.status !== "APPROVED") {
+      const error = new Error("Restaurant is not approved");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (!restaurant.isOpen) {
+      const error = new Error("Restaurant is currently closed");
+      error.statusCode = 409;
+      throw error;
+    }
+
     const lockedProducts = await tx.$queryRaw`
       SELECT id, name, price, stock
       FROM products
@@ -96,6 +123,7 @@ export const createOrderFromCart = async (userId) => {
     const createdOrder = await tx.order.create({
       data: {
         userId,
+        restaurantId,
         totalAmount,
         status: "PENDING",
         items: {
@@ -140,6 +168,7 @@ const formatOrderResponse = (order) => {
   return {
     id: order.id,
     userId: order.userId,
+    restaurantId: order.restaurantId,
     status: order.status,
     totalAmount: Number(order.totalAmount),
     items: order.items.map((item) => ({

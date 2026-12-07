@@ -1,7 +1,7 @@
 import { Router } from "express";
 import * as productController from "../controllers/product.controller.js";
 import { authenticateUser } from "../middleware/auth.middleware.js";
-import { adminMiddleware } from "../middleware/admin.middleware.js";
+import { authorizeRoles } from "../middleware/role.middleware.js";
 
 const router = Router();
 
@@ -9,9 +9,9 @@ const router = Router();
 router.get("/", productController.getProducts);
 router.get("/:id", productController.getProduct);
 
-// Admin-Only Protected Routes
-router.post("/", authenticateUser, adminMiddleware, productController.createProduct);
-router.put("/:id", authenticateUser, adminMiddleware, productController.updateProduct);
-router.delete("/:id", authenticateUser, adminMiddleware, productController.deleteProduct);
+// Owner & Admin Protected Routes
+router.post("/", authenticateUser, authorizeRoles("OWNER", "ADMIN"), productController.createProduct);
+router.put("/:id", authenticateUser, authorizeRoles("OWNER", "ADMIN"), productController.updateProduct);
+router.delete("/:id", authenticateUser, authorizeRoles("OWNER", "ADMIN"), productController.deleteProduct);
 
 export default router;

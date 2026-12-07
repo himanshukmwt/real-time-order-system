@@ -9,7 +9,7 @@ import {
 } from "../utils/auth.utils.js";
 import redis from "../config/redis.js";
 
-export const registerUser = async ({ name, email, password, role }) => {
+const validateRegistrationFields = async ({ name, email, password }) => {
   if (!name || typeof name !== "string" || !name.trim()) {
     const error = new Error("Name is required");
     error.statusCode = 400;
@@ -48,17 +48,76 @@ export const registerUser = async ({ name, email, password, role }) => {
 
   const passwordHash = await hashPassword(password);
 
-  const assignedRole = role && typeof role === "string" && role.toUpperCase() === "ADMIN" ? "ADMIN" : "USER";
+  return {
+    name: name.trim(),
+    email: normalizedEmail,
+    passwordHash,
+  };
+};
+
+export const registerUser = async ({ name, email, password }) => {
+  const { name: cleanName, email: normalizedEmail, passwordHash } =
+    await validateRegistrationFields({ name, email, password });
 
   const user = await prisma.user.create({
     data: {
-      name: name.trim(),
+      name: cleanName,
       email: normalizedEmail,
       password: passwordHash,
+      role: "USER",
     },
   });
 
   return sanitizeUser(user);
+};
+
+export const registerOwner = async ({
+  name,
+  email,
+  password,
+  restaurantName,
+  description,
+}) => {
+  if (!restaurantName || typeof restaurantName !== "string" || !restaurantName.trim()) {
+    const error = new Error("Restaurant name is required");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const { name: cleanName, email: normalizedEmail, passwordHash } =
+    await validateRegistrationFields({ name, email, password });
+
+  const cleanDescription =
+    description && typeof description === "string" && description.trim()
+      ? description.trim()
+      : null;
+
+  const result = await prisma.$transaction(async (tx) => {
+    const user = await tx.user.create({
+      data: {
+        name: cleanName,
+        email: normalizedEmail,
+        password: passwordHash,
+        role: "OWNER",
+      },
+    });
+
+    const restaurant = await tx.restaurant.create({
+      data: {
+        ownerId: user.id,
+        name: restaurantName.trim(),
+        description: cleanDescription,
+        status: "PENDING",
+      },
+    });
+
+    return { user, restaurant };
+  });
+
+  return {
+    user: sanitizeUser(result.user),
+    restaurant: result.restaurant,
+  };
 };
 
 export const loginUser = async ({ email, password }) => {

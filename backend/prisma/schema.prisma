@@ -11,6 +11,18 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  USER
+  OWNER
+  ADMIN
+}
+
+enum RestaurantStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum OrderStatus {
   PENDING
   PAYMENT_CONFIRMED
@@ -22,49 +34,76 @@ enum OrderStatus {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  password String   @map("password_hash")
-  role         String   @default("USER")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String   @map("password_hash")
+  role      Role     @default(USER)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
-  orders Order[]
-  cart   Cart?
+  orders     Order[]
+  cart       Cart?
+  restaurant Restaurant?
 
   @@map("users")
 }
 
-model Product {
-  id          String   @id @default(uuid())
-  name        String
-  description String?
-  price       Decimal  @db.Decimal(10, 2)
-  stock       Int      @default(0)
-  category    String?
-  imageUrl    String?
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+model Restaurant {
+  id              String           @id @default(uuid())
+  ownerId         String           @unique @map("owner_id")
+  name            String
+  description     String?
+  imageUrl        String?          @map("image_url")
+  status          RestaurantStatus @default(PENDING)
+  rejectionReason String?          @map("rejection_reason")
+  isOpen          Boolean          @default(true) @map("is_open")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
 
+  owner    User      @relation(fields: [ownerId], references: [id])
+  products Product[]
+  orders   Order[]
+
+  @@index([status])
+  @@map("restaurants")
+}
+
+model Product {
+  id           String   @id @default(uuid())
+  restaurantId String   @map("restaurant_id")
+  name         String
+  description  String?
+  price        Decimal  @db.Decimal(10, 2)
+  stock        Int      @default(0)
+  category     String?
+  imageUrl     String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
   orderItems OrderItem[]
   cartItems  CartItem[]
 
+  @@index([restaurantId])
   @@map("products")
 }
 
 model Order {
-  id          String      @id @default(uuid())
-  userId      String      @map("user_id")
-  status      OrderStatus @default(PENDING)
-  totalAmount Decimal     @map("total_amount") @db.Decimal(10, 2)
-  createdAt   DateTime    @default(now()) @map("created_at")
-  updatedAt   DateTime    @updatedAt @map("updated_at")
+  id           String      @id @default(uuid())
+  userId       String      @map("user_id")
+  restaurantId String      @map("restaurant_id")
+  status       OrderStatus @default(PENDING)
+  totalAmount  Decimal     @map("total_amount") @db.Decimal(10, 2)
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
 
-  user  User        @relation(fields: [userId], references: [id])
-  items OrderItem[]
+  user       User        @relation(fields: [userId], references: [id])
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  items      OrderItem[]
 
   @@index([userId])
+  @@index([restaurantId])
   @@index([status])
   @@map("orders")
 }

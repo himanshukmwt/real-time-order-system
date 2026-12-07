@@ -6,6 +6,7 @@ import { authIpLimiter } from '../middleware/ratelimiter.middleware.js';
 const router = Router();
 
 router.post("/register",authIpLimiter, authController.register);
+router.post("/register-owner", authIpLimiter, authController.registerOwner);
 router.post("/login",authIpLimiter, authController.login);
 router.post("/refresh", authController.refresh);
 router.post("/logout", authenticateUser,authController.logout);

@@ -16,6 +16,7 @@ const formatCartResponse = (cart) => {
       quantity: item.quantity,
       product: {
         id: item.product.id,
+        restaurantId: item.product.restaurantId,
         name: item.product.name,
         description: item.product.description,
         price: unitPrice,
@@ -87,14 +88,27 @@ export const addItemToCart = async (userId, { productId, quantity = 1 }) => {
     throw error;
   }
 
-  // Verify product exists
+  // Verify product exists and restaurant is approved and open
   const product = await prisma.product.findUnique({
     where: { id: productId.trim() },
+    include: { restaurant: true },
   });
 
   if (!product) {
     const error = new Error("Product not found");
     error.statusCode = 404;
+    throw error;
+  }
+
+  if (!product.restaurant || product.restaurant.status !== "APPROVED") {
+    const error = new Error("Product is unavailable because its restaurant is not approved");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (!product.restaurant.isOpen) {
+    const error = new Error("Restaurant is currently closed");
+    error.statusCode = 400;
     throw error;
   }
 
@@ -106,6 +120,12 @@ export const addItemToCart = async (userId, { productId, quantity = 1 }) => {
   }
 
   const cart = await getOrCreateCart(userId);
+  if (cart.items.length > 0 && cart.items[0].product.restaurantId !== product.restaurantId) {
+    const error = new Error("Clear your cart to order from another restaurant");
+    error.statusCode = 409;
+    throw error;
+  }
+
   const existingItem = cart.items.find((item) => item.productId === product.id);
 
   if (existingItem) {

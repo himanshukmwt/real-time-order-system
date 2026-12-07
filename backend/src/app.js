@@ -5,6 +5,9 @@ import authRoutes from "./routes/auth.routes.js";
 import productRoutes from "./routes/product.routes.js";
 import cartRoutes from "./routes/cart.routes.js";
 import orderRoutes from "./routes/order.routes.js";
+import restaurantRoutes from "./routes/restaurant.routes.js";
+import ownerRoutes from "./routes/owner.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 import { globalIpLimiter } from "./middleware/ratelimiter.middleware.js";
 
 const app = express();
@@ -41,6 +44,11 @@ app.use("/api/cart", cartRoutes);
 
 // Order Routes
 app.use("/api/orders", orderRoutes);
+
+// Restaurant, Owner, and Admin Routes
+app.use("/api/restaurants", restaurantRoutes);
+app.use("/api/owner", ownerRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Centralized Error Handler
 app.use((err, req, res, next) => {

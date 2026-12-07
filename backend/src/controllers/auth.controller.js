@@ -12,13 +12,34 @@ const blacklistToken = async (token, exp) => {
 
 export const register = async (req, res, next) => {
   try {
-    const { name, email, password, role } = req.body;
-    const user = await authService.registerUser({ name, email, password, role });
+    const { name, email, password } = req.body;
+    const user = await authService.registerUser({ name, email, password });
 
     return res.status(201).json({
       success: true,
       message: "User registered successfully",
       data: { user },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const registerOwner = async (req, res, next) => {
+  try {
+    const { name, email, password, restaurantName, description } = req.body;
+    const { user, restaurant } = await authService.registerOwner({
+      name,
+      email,
+      password,
+      restaurantName,
+      description,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Owner registered successfully",
+      data: { user, restaurant },
     });
   } catch (error) {
     next(error);
