@@ -1,5 +1,15 @@
 import axios from 'axios';
 
+let accessToken = null;
+
+export const getAccessToken = () => accessToken;
+export const setAccessToken = (token) => {
+  accessToken = token || null;
+};
+export const clearAccessToken = () => {
+  accessToken = null;
+};
+
 const api = axios.create({
   baseURL: '/api',
   withCredentials: true,
@@ -23,10 +33,10 @@ const processQueue = (error, token = null) => {
   failedQueue = [];
 };
 
-// Request interceptor — attach access token
+// Request interceptor — attach access token from memory
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('accessToken');
+    const token = getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -46,8 +56,11 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Don't try to refresh if the failing request IS the refresh call
-    if (originalRequest.url === '/api/auth/refresh') {
+    // Don't try to refresh if the failing request IS the refresh or login call
+    if (
+      originalRequest.url === '/api/auth/refresh' ||
+      originalRequest.url === '/auth/refresh'
+    ) {
       return Promise.reject(error);
     }
 
@@ -73,7 +86,7 @@ api.interceptors.response.use(
       });
 
       const newToken = data.data.accessToken;
-      localStorage.setItem('accessToken', newToken);
+      setAccessToken(newToken);
 
       // Update the default header and retry queued requests
       api.defaults.headers.common.Authorization = `Bearer ${newToken}`;
@@ -86,9 +99,11 @@ api.interceptors.response.use(
       processQueue(refreshError, null);
 
       // Refresh failed — clear auth state and redirect to login
-      localStorage.removeItem('accessToken');
+      clearAccessToken();
       delete api.defaults.headers.common.Authorization;
-      window.location.href = '/login';
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
 
       return Promise.reject(refreshError);
     } finally {

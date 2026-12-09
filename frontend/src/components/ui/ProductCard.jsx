@@ -1,24 +1,31 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Package, ShoppingCart } from 'lucide-react';
+import { Package, ShoppingCart, Store } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
-  const { id, name, description, price, stock, category, imageUrl } = product;
+  const { id, name, description, price, stock, category, imageUrl, restaurant } = product;
   const outOfStock = stock <= 0;
+  const isClosed = restaurant?.isOpen === false;
+  const canOrder = !isAuthenticated || user?.role === 'USER';
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
+    if (isClosed || outOfStock) return;
     if (!isAuthenticated) {
       toast.error('Please log in to add items to your cart');
       navigate('/login');
       return;
     }
-    addItem(id, 1);
+    try {
+      await addItem(id, 1);
+    } catch {
+      // Error toast is shown by CartContext
+    }
   };
 
   return (
@@ -44,6 +51,13 @@ export default function ProductCard({ product }) {
           </span>
         )}
 
+        {/* Closed badge */}
+        {isClosed && (
+          <span className="absolute top-3 right-3 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm">
+            Closed
+          </span>
+        )}
+
         {/* Out-of-stock overlay */}
         {outOfStock && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40">
@@ -56,6 +70,13 @@ export default function ProductCard({ product }) {
 
       {/* Info */}
       <div className="flex flex-1 flex-col p-4">
+        {restaurant?.name && (
+          <p className="mb-1 flex items-center gap-1 text-xs font-medium text-gray-500">
+            <Store className="h-3.5 w-3.5 text-brand-500 shrink-0" />
+            <span className="truncate">{restaurant.name}</span>
+          </p>
+        )}
+
         <Link to={`/products/${id}`} className="group-hover:text-brand-600 transition-colors">
           <h3 className="text-base font-semibold text-gray-900 line-clamp-1">{name}</h3>
         </Link>
@@ -65,7 +86,7 @@ export default function ProductCard({ product }) {
         )}
 
         <div className="mt-auto pt-3 flex items-center justify-between">
-          <span className="text-lg font-bold text-gray-900">${Number(price).toFixed(2)}</span>
+          <span className="text-lg font-bold text-gray-900">Rs. {Number(price).toFixed(0)}</span>
           <span
             className={`text-xs font-medium ${outOfStock ? 'text-red-500' : stock <= 5 ? 'text-amber-500' : 'text-green-600'
               }`}
@@ -75,17 +96,19 @@ export default function ProductCard({ product }) {
         </div>
 
         <div className="mt-3 flex gap-2">
-          <button
-            onClick={handleAddToCart}
-            disabled={outOfStock}
-            className="btn-primary flex-1 text-xs py-2"
-          >
-            <ShoppingCart className="h-4 w-4" />
-            {outOfStock ? 'Out of Stock' : 'Add to Cart'}
-          </button>
+          {canOrder && (
+            <button
+              onClick={handleAddToCart}
+              disabled={outOfStock || isClosed}
+              className="btn-primary flex-1 text-xs py-2"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              {isClosed ? 'Closed' : outOfStock ? 'Out of Stock' : 'Add to Cart'}
+            </button>
+          )}
           <Link
             to={`/products/${id}`}
-            className="btn-secondary text-xs py-2 px-3"
+            className={`btn-secondary text-xs py-2 px-3 ${!canOrder ? 'flex-1 text-center' : ''}`}
           >
             Details
           </Link>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Minus, Plus, ShoppingCart, Package, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, ShoppingCart, Package, ChevronRight, Store } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useCart } from '../context/CartContext';
@@ -27,7 +27,7 @@ const Skeleton = () => (
 export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { addItem } = useCart();
 
   const [product, setProduct] = useState(null);
@@ -45,7 +45,7 @@ export default function ProductDetail() {
         if (err.response?.status === 404) {
           setNotFound(true);
         } else {
-          toast.error('Failed to load product');
+          toast.error(err.response?.data?.message || 'Failed to load product');
         }
       } finally {
         setLoading(false);
@@ -56,6 +56,8 @@ export default function ProductDetail() {
 
   const stock = product ? (product.stock ?? product.countInStock ?? 0) : 0;
   const inStock = stock > 0;
+  const isClosed = product?.restaurant?.isOpen === false;
+  const canOrder = !isAuthenticated || user?.role === 'USER';
 
   const decrementQty = () => setQuantity((q) => Math.max(1, q - 1));
   const incrementQty = () => setQuantity((q) => Math.min(stock, q + 1));
@@ -67,7 +69,7 @@ export default function ProductDetail() {
   };
 
   const handleAddToCart = async () => {
-    if (!inStock) return;
+    if (!inStock || isClosed) return;
     if (!isAuthenticated) {
       toast.error('Please log in to add items to your cart');
       navigate('/login');
@@ -76,9 +78,8 @@ export default function ProductDetail() {
     setAdding(true);
     try {
       await addItem(product.id, quantity);
-      // toast.success(`Added ${quantity} × ${product.name} to cart`);
     } catch {
-      toast.error('Failed to add item to cart');
+      // Backend error toast is handled by CartContext
     } finally {
       setAdding(false);
     }
@@ -144,18 +145,31 @@ export default function ProductDetail() {
 
         {/* Info */}
         <div className="flex flex-col">
-          {/* Category badge */}
-          {product.category && (
-            <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-medium bg-brand-100 text-brand-700 mb-3 capitalize">
-              {product.category}
-            </span>
-          )}
+          {/* Restaurant & Category badges */}
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            {product.category && (
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-brand-100 text-brand-700 capitalize">
+                {product.category}
+              </span>
+            )}
+            {product.restaurant?.name && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                <Store className="w-3.5 h-3.5 text-brand-600" />
+                {product.restaurant.name}
+              </span>
+            )}
+            {isClosed && (
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
+                Closed
+              </span>
+            )}
+          </div>
 
           <h1 className="text-3xl font-bold text-gray-900 mb-2">{product.name}</h1>
 
           {/* Price */}
           <p className="text-3xl font-bold text-brand-600 mb-4">
-            ${Number(product.price).toFixed(2)}
+            Rs. {Number(product.price).toFixed(2)}
           </p>
 
           {/* Stock Status */}
@@ -182,45 +196,53 @@ export default function ProductDetail() {
           )}
 
           {/* Quantity + Add to Cart */}
-          {inStock && (
+          {canOrder && inStock && (
             <div className="mt-auto space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
-                <div className="inline-flex items-center border border-gray-300 rounded-lg overflow-hidden">
-                  <button
-                    onClick={decrementQty}
-                    disabled={quantity <= 1}
-                    className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                    aria-label="Decrease quantity"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                  <input
-                    type="number"
-                    min={1}
-                    max={stock}
-                    value={quantity}
-                    onChange={handleQtyChange}
-                    className="w-16 text-center border-x border-gray-300 py-2 text-sm font-medium focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                  />
-                  <button
-                    onClick={incrementQty}
-                    disabled={quantity >= stock}
-                    className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                    aria-label="Increase quantity"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
+              {isClosed ? (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                  This restaurant is currently closed and not accepting orders.
                 </div>
-              </div>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
+                    <div className="inline-flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                      <button
+                        onClick={decrementQty}
+                        disabled={quantity <= 1}
+                        className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <input
+                        type="number"
+                        min={1}
+                        max={stock}
+                        value={quantity}
+                        onChange={handleQtyChange}
+                        className="w-16 text-center border-x border-gray-300 py-2 text-sm font-medium focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      />
+                      <button
+                        onClick={incrementQty}
+                        disabled={quantity >= stock}
+                        className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        aria-label="Increase quantity"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
 
               <button
                 onClick={handleAddToCart}
-                disabled={adding}
+                disabled={adding || isClosed}
                 className="btn-primary inline-flex items-center gap-2 px-8 py-3 text-base disabled:opacity-60"
               >
                 <ShoppingCart className="w-5 h-5" />
-                {adding ? 'Adding...' : 'Add to Cart'}
+                {isClosed ? 'Restaurant Closed' : adding ? 'Adding...' : 'Add to Cart'}
               </button>
             </div>
           )}

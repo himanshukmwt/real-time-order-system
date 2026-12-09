@@ -1,26 +1,38 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import api from '../api/axios';
+import axios from 'axios';
+import api, { setAccessToken, clearAccessToken } from '../api/axios';
 
 const AuthContext = createContext(null);
 
+export function getRoleHome(role) {
+  if (role === 'ADMIN') return '/admin';
+  if (role === 'OWNER') return '/owner';
+  return '/';
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
   const isAuthenticated = !!user;
 
   useEffect(() => {
     const verifyAuth = async () => {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
       try {
+        const refreshRes = await axios.post('/api/auth/refresh', null, {
+          withCredentials: true,
+        });
+        const newToken = refreshRes.data?.data?.accessToken;
+        if (!newToken) {
+          clearAccessToken();
+          setUser(null);
+          return;
+        }
+
+        setAccessToken(newToken);
         const { data } = await api.get('/auth/me');
         setUser(data.data.user);
       } catch {
-        localStorage.removeItem('accessToken');
+        clearAccessToken();
         setUser(null);
       } finally {
         setLoading(false);
@@ -34,7 +46,7 @@ export function AuthProvider({ children }) {
     const { data } = await api.post('/auth/login', { email, password });
     const { accessToken, user: loggedInUser } = data.data;
 
-    localStorage.setItem('accessToken', accessToken);
+    setAccessToken(accessToken);
     setUser(loggedInUser);
 
     return data;
@@ -45,20 +57,32 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const registerOwner = useCallback(async ({ name, email, password, restaurantName, description }) => {
+    const { data } = await api.post('/auth/register-owner', {
+      name,
+      email,
+      password,
+      restaurantName,
+      description,
+    });
+    return data;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await api.post('/auth/logout');
     } catch {
       // Ignore errors — we clear local state regardless
     } finally {
-      localStorage.removeItem('accessToken');
+      clearAccessToken();
+      delete api.defaults.headers.common.Authorization;
       setUser(null);
     }
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, isAuthenticated, login, register, logout }),
-    [user, loading, isAuthenticated, login, register, logout],
+    () => ({ user, loading, isAuthenticated, login, register, registerOwner, logout }),
+    [user, loading, isAuthenticated, login, register, registerOwner, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

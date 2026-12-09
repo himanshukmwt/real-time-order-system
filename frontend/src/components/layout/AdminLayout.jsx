@@ -1,7 +1,8 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
-import { Package, PlusCircle, ArrowLeft } from 'lucide-react';
+import { Package, PlusCircle, ArrowLeft, Store } from 'lucide-react';
 
 const sidebarLinks = [
+  { to: '/admin', label: 'Restaurants', icon: Store },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/products/new', label: 'Add Product', icon: PlusCircle },
 ];

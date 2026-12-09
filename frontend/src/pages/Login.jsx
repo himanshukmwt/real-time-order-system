@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, LogIn, Loader2, ShoppingBag, Zap, BarChart3 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, getRoleHome } from '../context/AuthContext';
 
 export default function Login() {
-  const { login, isAuthenticated } = useAuth();
+  const { login, user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -13,13 +13,13 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const from = location.state?.from?.pathname || '/';
+  const from = location.state?.from?.pathname;
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true });
+      navigate(getRoleHome(user?.role), { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, user, navigate]);
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -30,9 +30,11 @@ export default function Login() {
     setLoading(true);
 
     try {
-      await login(formData.email, formData.password);
+      const res = await login(formData.email, formData.password);
+      const role = res?.data?.user?.role;
       toast.success('Welcome back!');
-      navigate(from, { replace: true });
+      const target = role === 'USER' && from ? from : getRoleHome(role);
+      navigate(target, { replace: true });
     } catch (err) {
       const message =
         err?.response?.data?.message || err?.message || 'Login failed. Please try again.';
@@ -158,12 +160,20 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="text-center text-sm text-gray-500">
-            Don&apos;t have an account?{' '}
-            <Link to="/register" className="font-medium text-brand-600 hover:text-brand-500 transition-colors">
-              Register
-            </Link>
-          </p>
+          <div className="space-y-2 text-center text-sm text-gray-500">
+            <p>
+              Don&apos;t have an account?{' '}
+              <Link to="/register" className="font-medium text-brand-600 hover:text-brand-500 transition-colors">
+                Register
+              </Link>
+            </p>
+            <p>
+              Own a restaurant?{' '}
+              <Link to="/partner" className="font-medium text-brand-600 hover:text-brand-500 transition-colors">
+                Partner with us
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

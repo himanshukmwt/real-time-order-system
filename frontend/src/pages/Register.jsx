@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, UserPlus, Loader2, Zap, ShoppingBag, BarChart3 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, getRoleHome } from '../context/AuthContext';
 
 export default function Register() {
-  const { register, isAuthenticated } = useAuth();
+  const { register, user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -21,9 +21,9 @@ export default function Register() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true });
+      navigate(getRoleHome(user?.role), { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, user, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -250,12 +250,20 @@ export default function Register() {
             </button>
           </form>
 
-          <p className="text-center text-sm text-gray-500">
-            Already have an account?{' '}
-            <Link to="/login" className="font-medium text-brand-600 hover:text-brand-500 transition-colors">
-              Sign In
-            </Link>
-          </p>
+          <div className="space-y-2 text-center text-sm text-gray-500">
+            <p>
+              Already have an account?{' '}
+              <Link to="/login" className="font-medium text-brand-600 hover:text-brand-500 transition-colors">
+                Sign In
+              </Link>
+            </p>
+            <p>
+              Own a restaurant?{' '}
+              <Link to="/partner" className="font-medium text-brand-600 hover:text-brand-500 transition-colors">
+                Partner with us
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

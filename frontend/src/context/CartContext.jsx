@@ -6,14 +6,15 @@ import { useAuth } from './AuthContext';
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const isCustomer = isAuthenticated && user?.role === 'USER';
   const itemCount = cart?.totalItems ?? 0;
 
   const fetchCart = useCallback(async () => {
-    if (!isAuthenticated) return;
+    if (!isCustomer) return;
 
     setLoading(true);
     try {
@@ -24,17 +25,17 @@ export function CartProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [isCustomer]);
 
-  // Auto-fetch cart when the user logs in
+  // Auto-fetch cart only when a USER logs in
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isCustomer) {
       fetchCart();
     } else {
-      // User logged out — reset cart state
+      // Logged out or non-USER role — reset cart state
       setCart(null);
     }
-  }, [isAuthenticated, fetchCart]);
+  }, [isCustomer, fetchCart]);
 
   const addItem = useCallback(
     async (productId, quantity = 1) => {
@@ -43,6 +44,24 @@ export function CartProvider({ children }) {
         setCart(data.data.cart);
         toast.success('Item added to cart');
       } catch (err) {
+        if (err.response?.status === 409) {
+          const confirmed = window.confirm(
+            'Your cart has items from another restaurant. Clear cart and add this item?',
+          );
+          if (confirmed) {
+            try {
+              await api.delete('/cart');
+              const { data } = await api.post('/cart/items', { productId, quantity });
+              setCart(data.data.cart);
+              toast.success('Cart cleared and item added');
+              return;
+            } catch (retryErr) {
+              toast.error(retryErr.response?.data?.message || 'Failed to add item');
+              throw retryErr;
+            }
+          }
+          return;
+        }
         toast.error(err.response?.data?.message || 'Failed to add item');
         throw err;
       }

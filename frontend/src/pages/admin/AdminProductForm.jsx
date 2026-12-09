@@ -5,6 +5,7 @@ import { ImagePlus, Loader2 } from 'lucide-react';
 import api from '../../api/axios';
 
 const emptyForm = {
+  restaurantId: '',
   name: '',
   category: '',
   price: '',
@@ -19,8 +20,22 @@ export default function AdminProductForm() {
   const isEdit = Boolean(id);
 
   const [form, setForm] = useState(emptyForm);
+  const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(isEdit);
+
+  useEffect(() => {
+    if (isEdit) return;
+    const fetchApprovedRestaurants = async () => {
+      try {
+        const { data } = await api.get('/admin/restaurants?status=APPROVED');
+        setRestaurants(data?.data?.restaurants || []);
+      } catch {
+        setRestaurants([]);
+      }
+    };
+    fetchApprovedRestaurants();
+  }, [isEdit]);
 
   // Fetch existing product for edit mode
   useEffect(() => {
@@ -31,6 +46,7 @@ export default function AdminProductForm() {
         const { data } = await api.get(`/products/${id}`);
         const product = data?.data?.product || {};
         setForm({
+          restaurantId: product.restaurantId ?? '',
           name: product.name ?? '',
           category: product.category ?? '',
           price: product.price ?? '',
@@ -39,7 +55,7 @@ export default function AdminProductForm() {
           imageUrl: product.imageUrl ?? '',
         });
       } catch (err) {
-        toast.error('Failed to load product');
+        toast.error(err.response?.data?.message || 'Failed to load product');
         navigate('/admin/products');
       } finally {
         setFetching(false);
@@ -54,6 +70,10 @@ export default function AdminProductForm() {
   };
 
   const validate = () => {
+    if (!isEdit && !form.restaurantId) {
+      toast.error('Please select a restaurant');
+      return false;
+    }
     if (!form.name.trim()) {
       toast.error('Product name is required');
       return false;
@@ -74,6 +94,7 @@ export default function AdminProductForm() {
     if (!validate()) return;
 
     const payload = {
+      ...(isEdit ? {} : { restaurantId: form.restaurantId }),
       name: form.name.trim(),
       category: form.category.trim() || null,
       price: Number(form.price),
@@ -168,6 +189,30 @@ export default function AdminProductForm() {
           {/* Form Fields — right column */}
           <div className="lg:col-span-3">
             <div className="card space-y-5">
+              {/* Restaurant (create mode for ADMIN) */}
+              {!isEdit && (
+                <div>
+                  <label htmlFor="restaurantId" className="block text-sm font-medium text-gray-700">
+                    Restaurant <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="restaurantId"
+                    name="restaurantId"
+                    value={form.restaurantId}
+                    onChange={handleChange}
+                    required
+                    className="input-field mt-1"
+                  >
+                    <option value="">Select an approved restaurant…</option>
+                    {restaurants.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               {/* Product Name */}
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700">

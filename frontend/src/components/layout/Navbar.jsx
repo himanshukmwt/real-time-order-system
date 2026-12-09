@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Package, ShoppingCart, Menu, X, User, LogOut, LayoutDashboard, ChevronDown } from 'lucide-react';
+import { Package, ShoppingCart, Menu, X, User, LogOut, LayoutDashboard, ChevronDown, Store, ClipboardList } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 
@@ -13,6 +13,10 @@ export default function Navbar() {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
+  const isUser = user?.role === 'USER';
+  const isOwner = user?.role === 'OWNER';
+  const isAdmin = user?.role === 'ADMIN';
+
   // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(e) {
@@ -24,8 +28,8 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     setUserDropdownOpen(false);
     setMobileMenuOpen(false);
     navigate('/login');
@@ -56,30 +60,50 @@ export default function Navbar() {
             <NavLink to="/products" className={navLinkClass}>
               Products
             </NavLink>
+            {isAuthenticated && isUser && (
+              <NavLink to="/profile" className={navLinkClass}>
+                Orders
+              </NavLink>
+            )}
+            {isAuthenticated && isOwner && (
+              <NavLink to="/owner" className={navLinkClass}>
+                My Restaurant
+              </NavLink>
+            )}
+            {isAuthenticated && isAdmin && (
+              <NavLink to="/admin" className={navLinkClass}>
+                Admin
+              </NavLink>
+            )}
           </div>
 
           {/* Right (desktop) */}
           <div className="hidden md:flex items-center gap-4">
             {!isAuthenticated ? (
               <>
+                <Link to="/partner" className="text-sm font-medium text-brand-600 hover:text-brand-700 transition-colors">
+                  Partner with us
+                </Link>
                 <Link to="/login" className="btn-secondary text-sm py-2 px-4">
                   Login
                 </Link>
                 <Link to="/register" className="btn-primary text-sm py-2 px-4">
-                  Register
+                  Sign up
                 </Link>
               </>
             ) : (
               <>
-                {/* Cart */}
-                <Link to="/cart" className="relative p-2 text-gray-600 hover:text-brand-600 transition-colors">
-                  <ShoppingCart className="h-5 w-5" />
-                  {itemCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[10px] font-bold text-white">
-                      {itemCount > 99 ? '99+' : itemCount}
-                    </span>
-                  )}
-                </Link>
+                {/* Cart — USER only */}
+                {isUser && (
+                  <Link to="/cart" className="relative p-2 text-gray-600 hover:text-brand-600 transition-colors">
+                    <ShoppingCart className="h-5 w-5" />
+                    {itemCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[10px] font-bold text-white">
+                        {itemCount > 99 ? '99+' : itemCount}
+                      </span>
+                    )}
+                  </Link>
+                )}
 
                 {/* User dropdown */}
                 <div className="relative" ref={dropdownRef}>
@@ -110,14 +134,36 @@ export default function Navbar() {
                         Profile
                       </Link>
 
-                      {user?.role === 'ADMIN' && (
+                      {isUser && (
                         <Link
-                          to="/admin/products"
+                          to="/cart"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                          <ShoppingCart className="h-4 w-4" />
+                          Cart
+                        </Link>
+                      )}
+
+                      {isOwner && (
+                        <Link
+                          to="/owner"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                          <Store className="h-4 w-4" />
+                          My Restaurant
+                        </Link>
+                      )}
+
+                      {isAdmin && (
+                        <Link
+                          to="/admin"
                           onClick={() => setUserDropdownOpen(false)}
                           className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                         >
                           <LayoutDashboard className="h-4 w-4" />
-                          Admin Dashboard
+                          Admin
                         </Link>
                       )}
 
@@ -178,30 +224,50 @@ export default function Navbar() {
 
             {!isAuthenticated ? (
               <div className="flex flex-col gap-2 pt-3 border-t border-gray-100">
+                <Link
+                  to="/partner"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50 text-center"
+                >
+                  Partner with us
+                </Link>
                 <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="btn-secondary w-full text-center">
                   Login
                 </Link>
                 <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="btn-primary w-full text-center">
-                  Register
+                  Sign up
                 </Link>
               </div>
             ) : (
               <div className="pt-3 border-t border-gray-100 space-y-1">
-                <Link
-                  to="/cart"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
-                >
-                  <span className="flex items-center gap-2">
-                    <ShoppingCart className="h-4 w-4" />
-                    Cart
-                  </span>
-                  {itemCount > 0 && (
-                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">
-                      {itemCount}
-                    </span>
-                  )}
-                </Link>
+                {isUser && (
+                  <>
+                    <Link
+                      to="/cart"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
+                    >
+                      <span className="flex items-center gap-2">
+                        <ShoppingCart className="h-4 w-4" />
+                        Cart
+                      </span>
+                      {itemCount > 0 && (
+                        <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">
+                          {itemCount}
+                        </span>
+                      )}
+                    </Link>
+                    <Link
+                      to="/profile"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
+                    >
+                      <ClipboardList className="h-4 w-4" />
+                      Orders
+                    </Link>
+                  </>
+                )}
+
                 <Link
                   to="/profile"
                   onClick={() => setMobileMenuOpen(false)}
@@ -210,16 +276,29 @@ export default function Navbar() {
                   <User className="h-4 w-4" />
                   Profile
                 </Link>
-                {user?.role === 'ADMIN' && (
+
+                {isOwner && (
                   <Link
-                    to="/admin/products"
+                    to="/owner"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
+                  >
+                    <Store className="h-4 w-4" />
+                    My Restaurant
+                  </Link>
+                )}
+
+                {isAdmin && (
+                  <Link
+                    to="/admin"
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
                   >
                     <LayoutDashboard className="h-4 w-4" />
-                    Admin Dashboard
+                    Admin
                   </Link>
                 )}
+
                 <button
                   onClick={handleLogout}
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"

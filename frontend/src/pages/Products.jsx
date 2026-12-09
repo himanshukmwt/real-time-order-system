@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Search, LayoutGrid, List, X } from 'lucide-react';
+import toast from 'react-hot-toast';
 import api from '../api/axios';
 import ProductCard from '../components/ui/ProductCard';
 
@@ -21,6 +22,8 @@ const SORT_OPTIONS = [
 
 export default function Products() {
   const [products, setProducts] = useState([]);
+  const [restaurants, setRestaurants] = useState([]);
+  const [selectedRestaurantId, setSelectedRestaurantId] = useState('');
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedCategories, setSelectedCategories] = useState([]);
@@ -29,18 +32,35 @@ export default function Products() {
   const [viewMode, setViewMode] = useState('grid');
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchRestaurants = async () => {
       try {
-        const { data } = await api.get('/products');
-        setProducts(data?.data?.products || []);
+        const { data } = await api.get('/restaurants');
+        setRestaurants(data?.data?.restaurants || []);
       } catch {
+        setRestaurants([]);
+      }
+    };
+    fetchRestaurants();
+  }, []);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const url = selectedRestaurantId
+          ? `/products?restaurantId=${encodeURIComponent(selectedRestaurantId)}`
+          : '/products';
+        const { data } = await api.get(url);
+        setProducts(data?.data?.products || []);
+      } catch (err) {
+        toast.error(err.response?.data?.message || 'Failed to load products');
         setProducts([]);
       } finally {
         setLoading(false);
       }
     };
     fetchProducts();
-  }, []);
+  }, [selectedRestaurantId]);
 
   const categories = useMemo(() => {
     const cats = new Set(products.map((p) => p.category).filter(Boolean));
@@ -55,13 +75,14 @@ export default function Products() {
 
   const clearFilters = () => {
     setSearch('');
+    setSelectedRestaurantId('');
     setSelectedCategories([]);
     setSortBy('newest');
     setInStockOnly(false);
   };
 
   const hasActiveFilters =
-    search || selectedCategories.length > 0 || sortBy !== 'newest' || inStockOnly;
+    search || selectedRestaurantId || selectedCategories.length > 0 || sortBy !== 'newest' || inStockOnly;
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
@@ -126,6 +147,26 @@ export default function Products() {
                   className="input-field pl-9"
                 />
               </div>
+            </div>
+
+            {/* Restaurant filter */}
+            <div>
+              <label htmlFor="restaurant-filter" className="block text-sm font-medium text-gray-700 mb-1">
+                Restaurant
+              </label>
+              <select
+                id="restaurant-filter"
+                value={selectedRestaurantId}
+                onChange={(e) => setSelectedRestaurantId(e.target.value)}
+                className="input-field"
+              >
+                <option value="">All Restaurants</option>
+                {restaurants.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}{r.isOpen === false ? ' (Closed)' : ''}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Categories */}
