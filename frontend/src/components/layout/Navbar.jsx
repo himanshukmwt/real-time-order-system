@@ -1,6 +1,17 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Package, ShoppingCart, Menu, X, User, LogOut, LayoutDashboard, ChevronDown, Store, ClipboardList } from 'lucide-react';
+import {
+  Utensils,
+  ShoppingCart,
+  Menu,
+  X,
+  User,
+  LogOut,
+  LayoutDashboard,
+  ChevronDown,
+  Store,
+  ClipboardList,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 
@@ -36,29 +47,33 @@ export default function Navbar() {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium transition-colors ${
+    `rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
       isActive
-        ? 'text-brand-600'
-        : 'text-gray-600 hover:text-brand-600'
+        ? 'bg-orange-50 text-[#dc5318] font-semibold'
+        : 'text-gray-600 hover:text-[#dc5318] hover:bg-orange-50/50'
     }`;
 
   return (
     <nav className="sticky top-0 z-50 bg-white border-b border-gray-200">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          {/* Left — Logo */}
-          <Link to="/" className="flex items-center gap-2 text-brand-600 font-bold text-xl">
-            <Package className="h-6 w-6" />
-            <span>ShopFlow</span>
+          {/* Left — FoodFlow Logo */}
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#dc5318] text-white shadow-sm">
+              <Utensils className="h-4 w-4" />
+            </span>
+            <span className="text-xl font-extrabold tracking-tight text-[#dc5318]">
+              FoodFlow
+            </span>
           </Link>
 
           {/* Center — Nav links (desktop) */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-2">
             <NavLink to="/" end className={navLinkClass}>
               Home
             </NavLink>
             <NavLink to="/products" className={navLinkClass}>
-              Products
+              Explore Menu
             </NavLink>
             {isAuthenticated && isUser && (
               <NavLink to="/profile" className={navLinkClass}>
@@ -78,16 +93,25 @@ export default function Navbar() {
           </div>
 
           {/* Right (desktop) */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-3">
             {!isAuthenticated ? (
               <>
-                <Link to="/partner" className="text-sm font-medium text-brand-600 hover:text-brand-700 transition-colors">
+                <Link
+                  to="/partner"
+                  className="px-2 text-sm font-semibold text-[#dc5318] hover:text-[#b9410e] transition-colors"
+                >
                   Partner with us
                 </Link>
-                <Link to="/login" className="btn-secondary text-sm py-2 px-4">
+                <Link
+                  to="/login"
+                  className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-sm hover:bg-gray-50 transition-colors"
+                >
                   Login
                 </Link>
-                <Link to="/register" className="btn-primary text-sm py-2 px-4">
+                <Link
+                  to="/register"
+                  className="rounded-xl bg-[#dc5318] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#c24612] transition-colors"
+                >
                   Sign up
                 </Link>
               </>
@@ -95,10 +119,13 @@ export default function Navbar() {
               <>
                 {/* Cart — USER only */}
                 {isUser && (
-                  <Link to="/cart" className="relative p-2 text-gray-600 hover:text-brand-600 transition-colors">
+                  <Link
+                    to="/cart"
+                    className="relative p-2 text-gray-600 hover:text-[#dc5318] transition-colors"
+                  >
                     <ShoppingCart className="h-5 w-5" />
                     {itemCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[10px] font-bold text-white">
+                      <span className="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#dc5318] text-[10px] font-bold text-white">
                         {itemCount > 99 ? '99+' : itemCount}
                       </span>
                     )}
@@ -111,11 +138,13 @@ export default function Navbar() {
                     onClick={() => setUserDropdownOpen((prev) => !prev)}
                     className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
                   >
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-brand-600">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-100 text-[#dc5318]">
                       <User className="h-4 w-4" />
                     </div>
                     <span className="max-w-[120px] truncate">{user?.name}</span>
-                    <ChevronDown className={`h-4 w-4 transition-transform ${userDropdownOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${userDropdownOpen ? 'rotate-180' : ''}`}
+                    />
                   </button>
 
                   {userDropdownOpen && (
@@ -128,7 +157,7 @@ export default function Navbar() {
                       <Link
                         to="/profile"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50/60 transition-colors"
                       >
                         <User className="h-4 w-4" />
                         Profile
@@ -138,7 +167,7 @@ export default function Navbar() {
                         <Link
                           to="/cart"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50/60 transition-colors"
                         >
                           <ShoppingCart className="h-4 w-4" />
                           Cart
@@ -149,7 +178,7 @@ export default function Navbar() {
                         <Link
                           to="/owner"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50/60 transition-colors"
                         >
                           <Store className="h-4 w-4" />
                           My Restaurant
@@ -160,7 +189,7 @@ export default function Navbar() {
                         <Link
                           to="/admin"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-orange-50/60 transition-colors"
                         >
                           <LayoutDashboard className="h-4 w-4" />
                           Admin
@@ -204,7 +233,7 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
               className={({ isActive }) =>
                 `block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-brand-50 text-brand-600' : 'text-gray-600 hover:bg-gray-50'
+                  isActive ? 'bg-orange-50 text-[#dc5318] font-semibold' : 'text-gray-600 hover:bg-gray-50'
                 }`
               }
             >
@@ -215,11 +244,11 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
               className={({ isActive }) =>
                 `block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-brand-50 text-brand-600' : 'text-gray-600 hover:bg-gray-50'
+                  isActive ? 'bg-orange-50 text-[#dc5318] font-semibold' : 'text-gray-600 hover:bg-gray-50'
                 }`
               }
             >
-              Products
+              Explore Menu
             </NavLink>
 
             {!isAuthenticated ? (
@@ -227,14 +256,22 @@ export default function Navbar() {
                 <Link
                   to="/partner"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50 text-center"
+                  className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#dc5318] hover:bg-orange-50 text-center"
                 >
                   Partner with us
                 </Link>
-                <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="btn-secondary w-full text-center">
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 text-center hover:bg-gray-50"
+                >
                   Login
                 </Link>
-                <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="btn-primary w-full text-center">
+                <Link
+                  to="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-[#dc5318] px-4 py-2 text-sm font-semibold text-white text-center hover:bg-[#c24612]"
+                >
                   Sign up
                 </Link>
               </div>
@@ -252,7 +289,7 @@ export default function Navbar() {
                         Cart
                       </span>
                       {itemCount > 0 && (
-                        <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">
+                        <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#dc5318] px-1.5 text-[10px] font-bold text-white">
                           {itemCount}
                         </span>
                       )}
