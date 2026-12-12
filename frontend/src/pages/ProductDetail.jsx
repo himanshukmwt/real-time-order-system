@@ -129,7 +129,7 @@ export default function ProductDetail() {
       {/* Product Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         {/* Image */}
-        <div className="aspect-square rounded-xl overflow-hidden bg-gray-100 border border-gray-200">
+        <div className="aspect-square w-full h-72 sm:h-96 lg:h-[450px] rounded-xl overflow-hidden bg-gray-100 border border-gray-200">
           {product.image || product.imageUrl ? (
             <img
               src={product.image || product.imageUrl}
@@ -148,13 +148,13 @@ export default function ProductDetail() {
           {/* Restaurant & Category badges */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
             {product.category && (
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-brand-100 text-brand-700 capitalize">
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700 capitalize">
                 {product.category}
               </span>
             )}
             {product.restaurant?.name && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                <Store className="w-3.5 h-3.5 text-brand-600" />
+                <Store className="w-3.5 h-3.5 text-orange-600" />
                 {product.restaurant.name}
               </span>
             )}
@@ -168,7 +168,7 @@ export default function ProductDetail() {
           <h1 className="text-3xl font-bold text-gray-900 mb-2">{product.name}</h1>
 
           {/* Price */}
-          <p className="text-3xl font-bold text-brand-600 mb-4">
+          <p className="text-3xl font-bold text-orange-600 mb-4">
             Rs. {Number(product.price).toFixed(2)}
           </p>
 
