@@ -126,16 +126,16 @@ export default function Cart() {
         <div className="lg:col-span-8">
           <div className="flex items-start justify-between mb-6">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Your Shopping Cart</h1>
+              <h1 className="text-2xl font-bold text-gray-900">Your Cart</h1>
               <p className="mt-1 text-sm text-gray-500">
                 {items.length} {items.length === 1 ? 'item' : 'items'} in your cart
               </p>
             </div>
             <Link
               to="/products"
-              className="text-sm text-brand-600 hover:text-brand-700 font-medium transition-colors hidden sm:block"
+              className="text-sm text-orange-600 hover:text-orange-700 font-medium transition-colors hidden sm:block"
             >
-              Continue Shopping →
+              Explore Menu →
             </Link>
           </div>
 
@@ -166,14 +166,19 @@ export default function Cart() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between">
                         <div>
+                          {/* {restaurant?.name && (
+                              <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-gray-500">
+                                <Store className="h-4 w-4 text-[#dc5318] shrink-0" />
+                                <span className="truncate">{restaurant.name}</span>
+                              </p>)} */}
                           <Link
                             to={`/products/${item.productId}`}
-                            className="text-sm sm:text-base font-medium text-gray-900 hover:text-brand-600 transition-colors line-clamp-2"
+                            className="text-sm sm:text-base font-medium text-gray-900 hover:text-orange-600 transition-colors line-clamp-2"
                           >
                             {item.product?.name || 'Product'}
                           </Link>
                           <p className="mt-0.5 text-sm text-gray-500">
-                            ${Number(item.product?.price || 0).toFixed(2)} each
+                            Rs. {Number(item.product?.price || 0).toFixed(2)} each
                           </p>
                         </div>
 
@@ -212,7 +217,7 @@ export default function Cart() {
                         {/* Subtotal */}
                         <div className="text-right">
                           <p className="text-sm sm:text-base font-semibold text-gray-900">
-                            ${Number(item.subtotal || 0).toFixed(2)}
+                            Rs. {Number(item.subtotal || 0).toFixed(2)}
                           </p>
                         </div>
                       </div>
@@ -261,10 +266,10 @@ export default function Cart() {
             <div className="space-y-3">
               <div className="flex justify-between text-sm text-gray-600">
                 <span>Items ({items.length})</span>
-                <span>${Number(totalAmount).toFixed(2)}</span>
+                <span>Rs. {Number(totalAmount).toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-sm text-gray-600">
-                <span>Shipping</span>
+                <span>Delivery Fee</span>
                 <span className="text-green-600 font-medium">Free</span>
               </div>
             </div>
@@ -274,7 +279,7 @@ export default function Cart() {
             <div className="flex justify-between items-center mb-6">
               <span className="text-base font-semibold text-gray-900">Total</span>
               <span className="text-xl font-bold text-gray-900">
-                ${Number(totalAmount).toFixed(2)}
+                Rs. {Number(totalAmount).toFixed(2)}
               </span>
             </div>
 
