@@ -13,8 +13,8 @@ export const setOrderStatusCache = async (orderId, userId, status) => {
 
     await redis.set(`order:status:${orderId}`, value, "EX", STATUS_TTL_SECONDS);
 
-    // Pub/Sub: for live status updates ke 
-    await redis.publish(`order:updates:${userId}`, value);
+    // Pub/Sub: for live status updates  
+    // await redis.publish(`order:updates:${userId}`, value);
   } catch (err) {
     console.error("setOrderStatusCache failed:", err.message);
   }
