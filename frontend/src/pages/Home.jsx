@@ -1,34 +1,38 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingCart, CreditCard, Truck, ArrowRight } from 'lucide-react';
+import { Utensils, ShoppingBag, Bike, ArrowRight } from 'lucide-react';
 import api from '../api/axios';
 import ProductCard from '../components/ui/ProductCard';
 import Footer from '../components/layout/Footer';
+import heroFood from '../assets/hero-food.jpg';
 
 const SkeletonCard = () => (
-  <div className="card animate-pulse">
-    <div className="h-48 bg-gray-200 rounded-lg mb-4" />
-    <div className="h-4 bg-gray-200 rounded w-3/4 mb-2" />
-    <div className="h-4 bg-gray-200 rounded w-1/2 mb-4" />
-    <div className="h-8 bg-gray-200 rounded w-1/3" />
+  <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-sm animate-pulse">
+    <div className="h-56 sm:h-60 bg-gray-200" />
+    <div className="p-6 space-y-3">
+      <div className="h-4 bg-gray-200 rounded w-1/3" />
+      <div className="h-6 bg-gray-200 rounded w-2/3" />
+      <div className="h-7 bg-gray-200 rounded w-1/4" />
+      <div className="h-12 bg-gray-200 rounded-xl w-full" />
+    </div>
   </div>
 );
 
 const steps = [
   {
-    icon: ShoppingCart,
-    title: 'Browse & Add to Cart',
-    description: 'Explore our products and add your favorites to the cart',
+    icon: Utensils,
+    title: 'Choose Your Food',
+    description: 'Explore restaurants and select your favourite dishes.',
   },
   {
-    icon: CreditCard,
+    icon: ShoppingBag,
     title: 'Place Your Order',
-    description: 'Checkout securely and your order starts processing instantly',
+    description: 'Add meals to your cart and checkout securely.',
   },
   {
-    icon: Truck,
-    title: 'Real-Time Tracking',
-    description: 'Track your order status live as it moves from processing to delivery',
+    icon: Bike,
+    title: 'Track Your Order',
+    description: 'Get real-time updates from preparation to delivery.',
   },
 ];
 
@@ -52,87 +56,126 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800">
-        {/* Decorative circles */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-white/5" />
-        <div className="absolute -bottom-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-white/5" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40rem] h-[40rem] rounded-full bg-white/[0.03]" />
+    <div className="min-h-screen flex flex-col bg-white">
+      {/* Full-bleed Hero Section */}
+      <section className="relative overflow-hidden min-h-[400px] md:min-h-[500px] lg:min-h-[650px] bg-[#fdf3ea] border-b border-orange-100/80 lg:min-h-[460px] flex flex-col lg:flex-row lg:items-center">
+        {/* Right full-bleed food image */}
+        <div className="relative order-2 lg:order-none lg:absolute lg:inset-y-0 lg:right-0 lg:w-[58%] h-72 sm:h-96 lg:h-full">
+          <img
+            src={heroFood}
+            alt="Freshly prepared burger, fries, pizza and pasta"
+            className="h-full w-full object-cover object-center"
+          />
+          <div className="pointer-events-none hidden lg:block absolute inset-y-0 left-0 w-44 bg-gradient-to-r from-[#fdf3ea] via-[#fdf3ea]/75 to-transparent" />
+        </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:py-40 text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">
-            Real-Time Order Processing
-          </h1>
-          <p className="mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-brand-100 leading-relaxed">
-            Experience seamless shopping with live order tracking. From cart to doorstep, watch your
-            order every step of the way.
-          </p>
-          <div className="mt-10">
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-white text-brand-700 font-semibold text-lg shadow-lg hover:bg-brand-50 hover:shadow-xl transition-all duration-200"
-            >
-              Shop Now
-              <ArrowRight className="w-5 h-5" />
-            </Link>
+        {/* Left text container */}
+        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-20">
+          <div className="lg:w-1/2 space-y-6">
+          <p className="text-xl font-semibold text-orange-600 uppercase tracking-wider">
+              Fresh Food. Easy Ordering.
+            </p>
+            <h1 className="text-4xl sm:text-5xl xl:text-[3.5rem] font-extrabold tracking-tight text-gray-900 leading-[1.12]">
+              Good Food, Great Mood.
+              <br />
+
+            
+              <span className="text-[#dc5318]">Delivered to Your Door.</span>
+            </h1>
+            <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-lg">
+              Discover your favourite restaurants, order delicious meals and track your food in
+              real time.
+            </p>
+            <div className="pt-3">
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-2.5 rounded-xl bg-[#dc5318] px-7 py-3.5 text-base font-semibold text-white shadow-md transition-all hover:bg-[#c24612] focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
+              >
+                Explore Menu
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Products Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900">Featured Products</h2>
-          <p className="mt-2 text-gray-500">Check out our top picks</p>
+      {/* Popular Dishes Section — uses dynamic restaurant-owner uploaded product photos */}
+      <section className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10 py-14 sm:py-16">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Popular Dishes</h2>
+          <p className="mt-2 text-base text-gray-500">
+            Explore our delicious picks from top restaurants
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {loading
-            ? Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
-            : featuredProducts.map((product) => (
-                <ProductCard key={product._id || product.id} product={product} />
-              ))}
-        </div>
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <SkeletonCard key={i} />
+            ))}
+          </div>
+        ) : featuredProducts.length === 0 ? (
+          <div className="rounded-2xl border border-gray-200 bg-gray-50 py-14 text-center">
+            <p className="text-base text-gray-500 mb-4">
+              No dishes available right now. Check back soon!
+            </p>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-2 text-base font-semibold text-[#dc5318] hover:text-[#b9410e]"
+            >
+              Browse Menu
+              <ArrowRight className="h-5 w-5" />
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product._id || product.id} product={product} />
+            ))}
+          </div>
+        )}
 
         {!loading && featuredProducts.length > 0 && (
           <div className="text-center mt-10">
             <Link
               to="/products"
-              className="inline-flex items-center gap-1 text-brand-600 hover:text-brand-700 font-semibold text-lg transition-colors"
+              className="inline-flex items-center gap-2 text-base font-semibold text-[#dc5318] hover:text-[#b9410e] transition-colors"
             >
-              View All Products
-              <ArrowRight className="w-5 h-5" />
+              View Full Menu
+              <ArrowRight className="h-5 w-5" />
             </Link>
           </div>
         )}
       </section>
 
       {/* How It Works Section */}
-      <section className="bg-gray-50 border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900">How It Works</h2>
-            <p className="mt-2 text-gray-500">Three simple steps to get started</p>
+      <section className="bg-[#fdf6ef] border-t border-orange-100/80 mt-auto">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10 py-14 sm:py-16">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900">How It Works</h2>
+            <p className="mt-2 text-base text-gray-500">
+              Your favourite food in three simple steps
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+          <div className="flex flex-col md:flex-row items-stretch justify-between gap-5">
             {steps.map((step, index) => {
               const Icon = step.icon;
               return (
-                <div
-                  key={index}
-                  className="relative text-center p-8 rounded-xl bg-white shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
-                >
-                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-brand-100 text-brand-600 mb-5">
-                    <Icon className="w-7 h-7" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{step.title}</h3>
-                  <p className="text-gray-500 leading-relaxed">{step.description}</p>
-                  {index < steps.length - 1 && (
-                    <div className="hidden md:block absolute top-1/2 -right-6 lg:-right-8 -translate-y-1/2">
-                      <ArrowRight className="w-5 h-5 text-gray-300" />
+                <div key={step.title} className="flex flex-1 items-center gap-5">
+                  <div className="flex flex-1 items-start gap-4 rounded-2xl border border-orange-100 bg-white p-6 sm:p-7 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-orange-50 text-[#dc5318]">
+                      <Icon className="h-6 w-6" />
                     </div>
+                    <div>
+                      <h3 className="text-base font-bold text-gray-900">{step.title}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-gray-500">
+                        {step.description}
+                      </p>
+                    </div>
+                  </div>
+                  {index < steps.length - 1 && (
+                    <ArrowRight className="hidden md:block h-5 w-5 shrink-0 text-gray-400" />
                   )}
                 </div>
               );
@@ -140,8 +183,8 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <Footer/>
+
+      <Footer />
     </div>
-    
   );
 }

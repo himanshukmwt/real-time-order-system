@@ -9,10 +9,14 @@ export default function ProductCard({ product }) {
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
-  const { id, name, description, price, stock, category, imageUrl, restaurant } = product;
+  const { id, name, price, stock, category, imageUrl, restaurant } = product;
   const outOfStock = stock <= 0;
   const isClosed = restaurant?.isOpen === false;
   const canOrder = !isAuthenticated || user?.role === 'USER';
+
+  const numericPrice = Number(price || 0);
+  const formattedPrice =
+    numericPrice % 1 === 0 ? numericPrice.toString() : numericPrice.toFixed(2);
 
   const handleAddToCart = async () => {
     if (isClosed || outOfStock) return;
@@ -29,9 +33,12 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div className="card group flex flex-col overflow-hidden transition-all duration-300 hover:shadow-md hover:scale-[1.02]">
-      {/* Image */}
-      <Link to={`/products/${id}`} className="relative block aspect-square overflow-hidden bg-gray-100">
+    <div className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
+      {/* Owner-uploaded Product Image */}
+      <Link
+        to={`/products/${id}`}
+        className="relative block h-56 sm:h-60 overflow-hidden bg-gray-100"
+      >
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -46,22 +53,22 @@ export default function ProductCard({ product }) {
 
         {/* Category badge */}
         {category && (
-          <span className="absolute top-3 left-3 rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm">
+          <span className="absolute top-3 left-3 rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-xs font-semibold text-gray-800 shadow-sm">
             {category}
           </span>
         )}
 
         {/* Closed badge */}
         {isClosed && (
-          <span className="absolute top-3 right-3 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm">
+          <span className="absolute top-3 right-3 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow-sm">
             Closed
           </span>
         )}
 
         {/* Out-of-stock overlay */}
         {outOfStock && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-            <span className="rounded-lg bg-white px-3 py-1.5 text-sm font-bold text-gray-900">
+          <div className="absolute inset-0 flex items-center justify-center bg-black/45">
+            <span className="rounded-lg bg-white px-3.5 py-1.5 text-sm font-bold text-gray-900">
               Out of Stock
             </span>
           </div>
@@ -69,49 +76,47 @@ export default function ProductCard({ product }) {
       </Link>
 
       {/* Info */}
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-6">
         {restaurant?.name && (
-          <p className="mb-1 flex items-center gap-1 text-xs font-medium text-gray-500">
-            <Store className="h-3.5 w-3.5 text-brand-500 shrink-0" />
+          <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-gray-500">
+            <Store className="h-4 w-4 text-[#dc5318] shrink-0" />
             <span className="truncate">{restaurant.name}</span>
           </p>
         )}
 
-        <Link to={`/products/${id}`} className="group-hover:text-brand-600 transition-colors">
-          <h3 className="text-base font-semibold text-gray-900 line-clamp-1">{name}</h3>
+        <Link to={`/products/${id}`} className="group-hover:text-[#dc5318] transition-colors">
+          <h3 className="text-xl font-bold text-gray-900 line-clamp-1">{name}</h3>
         </Link>
 
-        {description && (
-          <p className="mt-1 text-sm text-gray-500 line-clamp-2">{description}</p>
-        )}
-
-        <div className="mt-auto pt-3 flex items-center justify-between">
-          <span className="text-lg font-bold text-gray-900">Rs. {Number(price).toFixed(0)}</span>
+        <div className="mt-3.5 flex items-center justify-between">
+          <span className="text-2xl font-extrabold text-gray-900">₹{formattedPrice}</span>
           <span
-            className={`text-xs font-medium ${outOfStock ? 'text-red-500' : stock <= 5 ? 'text-amber-500' : 'text-green-600'
-              }`}
+            className={`text-sm font-semibold ${
+              outOfStock ? 'text-red-600' : stock <= 5 ? 'text-amber-600' : 'text-emerald-600'
+            }`}
           >
-            {outOfStock ? 'Unavailable' : stock <= 5 ? `Only ${stock} left` : 'In Stock'}
+            {outOfStock ? 'Unavailable' : stock <= 5 ? `Only ${stock} left` : 'Available'}
           </span>
         </div>
 
-        <div className="mt-3 flex gap-2">
-          {canOrder && (
+        <div className="mt-5">
+          {canOrder ? (
             <button
               onClick={handleAddToCart}
               disabled={outOfStock || isClosed}
-              className="btn-primary flex-1 text-xs py-2"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#dc5318] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#c24612] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ShoppingCart className="h-4 w-4" />
               {isClosed ? 'Closed' : outOfStock ? 'Out of Stock' : 'Add to Cart'}
             </button>
+          ) : (
+            <Link
+              to={`/products/${id}`}
+              className="inline-flex w-full items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              View Details
+            </Link>
           )}
-          <Link
-            to={`/products/${id}`}
-            className={`btn-secondary text-xs py-2 px-3 ${!canOrder ? 'flex-1 text-center' : ''}`}
-          >
-            Details
-          </Link>
         </div>
       </div>
     </div>
