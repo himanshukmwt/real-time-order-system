@@ -124,11 +124,11 @@ export default function Products() {
   }, [products, search, selectedCategories, sortBy, inStockOnly]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-5 lg:px-6 py-8">
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Sidebar */}
-        <aside className="lg:w-64 flex-shrink-0">
-          <div className="card sticky top-24 space-y-6">
+        <aside className="lg:w-72 flex-shrink-0">
+          <div className="card sticky top-24 space-y-6 p-5">
             <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
 
             {/* Search */}
