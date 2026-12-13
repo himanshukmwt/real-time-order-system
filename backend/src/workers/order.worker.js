@@ -104,55 +104,13 @@ const handlePaymentFailure = async (order) => {
   }
 };
 
-// const processOrder = async (orderId) => {
-//   const order = await prisma.order.findUnique({
-//     where: { id: orderId },
-//     include: { items: true },
-//   });
-
-//   if (!order) {
-//     console.warn(`Order ${orderId} not found, skipping`);
-//     return;
-//   }
-
-//   // Idempotency: duplicate message aaye to dobara process nahi hoga
-//   if (order.status !== "PENDING") {
-//     console.log(`Order ${orderId} already ${order.status}, skipping`);
-//     return;
-//   }
-
-//   const paid = await simulatePayment();
-
-//   if (!paid) {
-//     await handlePaymentFailure(order);
-//     return;
-//   }
-
-//   if (!(await transition(order, "PENDING", "PAYMENT_CONFIRMED"))) return;
-
-//   await sleep(3000);
-//   if (!(await transition(order, "PAYMENT_CONFIRMED", "PREPARING"))) return;
-
-//   await sleep(3000);
-//   if (!(await transition(order, "PREPARING", "OUT_FOR_DELIVERY"))) return;
-
-//   await sleep(3000);
-//   await transition(order, "OUT_FOR_DELIVERY", "DELIVERED");
-// };
-
-
 const NEXT_STEPS = [
   { from: "PAYMENT_CONFIRMED", to: "PREPARING" },
   { from: "PREPARING", to: "OUT_FOR_DELIVERY" },
   { from: "OUT_FOR_DELIVERY", to: "DELIVERED" },
 ];
 
-
 const processOrder = async (orderId) => {
-  // const order = await prisma.order.findUnique({
-  //   where: { id: orderId },
-  //   include: { items: true },
-  // });
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
@@ -166,8 +124,6 @@ const processOrder = async (orderId) => {
     console.warn(`Order ${orderId} not found, skipping`);
     return;
   }
-
-
   // if (Math.random() < 0.2) throw new Error("Simulated DB failure");
 
   let status = order.status;
@@ -199,31 +155,6 @@ const processOrder = async (orderId) => {
     status = step.to;
   }
 };
-
-// const startConsumer = async (ch) => {
-//   await ch.prefetch(1); // single message at a time
-
-//   await ch.consume(QUEUES.ORDER_PROCESSING, async (msg) => {
-//     if (!msg) return;
-
-//     try {
-//       const payload = JSON.parse(msg.content.toString());
-//       await processOrder(payload.orderId);
-//       ch.ack(msg);
-//     } catch (err) {
-//       console.error("Order processing failed:", err.message);
-//       ch.nack(msg, false, false); // requeue nahi, put into DLQ 
-//     }
-//   });
-
-//   console.log(`Worker listening on ${QUEUES.ORDER_PROCESSING}`);
-// };
-
-// onRabbitReady(startConsumer);
-
-// connectRabbitMQ().catch((err) =>
-//   console.error("Worker RabbitMQ connect failed:", err.message)
-// );
 
 
 const startConsumer = async (ch) => {
