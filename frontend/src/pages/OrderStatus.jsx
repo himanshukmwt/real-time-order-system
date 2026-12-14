@@ -12,6 +12,8 @@ import {
   ArrowLeft,
   User,
   ShoppingBag,
+  Utensils,
+  ClipboardList
 } from 'lucide-react';
 import useOrderPolling from '../hooks/useOrderPolling';
 import OrderStatusStepper from '../components/ui/OrderStatusStepper';
@@ -55,7 +57,7 @@ const STATUS_CONFIG = {
     bgColor: 'bg-green-50',
     borderColor: 'border-green-200',
     label: 'Delivered',
-    message: 'Your order has been delivered! Thank you for shopping with us. 🎉',
+    message: 'Your food has arrived. Enjoy your meal! 🎉',
   },
   FAILED: {
     icon: XCircle,
@@ -157,6 +159,14 @@ export default function OrderStatus() {
     ? `${orderId.slice(0, 8)}...${orderId.slice(-4)}`
     : orderId;
 
+    const formatDate = (dateStr) => {
+    if (!dateStr) return '';
+    return new Date(dateStr).toLocaleString(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+  };
+
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Back button */}
@@ -184,7 +194,7 @@ export default function OrderStatus() {
 
       {/* Stepper */}
       <div className="mb-8">
-        <OrderStatusStepper status={status} updatedAt={updatedAt} />
+        <OrderStatusStepper status={status} />
       </div>
 
       {/* Status Detail Card */}
@@ -202,7 +212,7 @@ export default function OrderStatus() {
             </p>
             {timeAgo && (
               <p className="mt-3 text-xs text-gray-400">
-                Last updated: {timeAgo}
+                Last updated: {formatDate(updatedAt)}
               </p>
             )}
           </div>
@@ -227,15 +237,15 @@ export default function OrderStatus() {
                 to="/products"
                 className="btn-primary inline-flex items-center gap-2"
               >
-                <ShoppingBag className="h-4 w-4" />
-                Continue Shopping
+                <Utensils className="h-4 w-4" />
+                Explore Menu
               </Link>
               <Link
                 to="/profile"
                 className="btn-secondary inline-flex items-center gap-2"
               >
-                <User className="h-4 w-4" />
-                View Profile
+                <ClipboardList className="h-4 w-4" />
+                View My Orders
               </Link>
             </div>
           )}
@@ -247,7 +257,7 @@ export default function OrderStatus() {
                 to="/profile"
                 className="text-sm text-brand-600 hover:text-brand-700 font-medium transition-colors"
               >
-                View Profile →
+                View My Orders
               </Link>
             </div>
           )}
