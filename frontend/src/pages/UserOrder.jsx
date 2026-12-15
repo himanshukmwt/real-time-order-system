@@ -1,143 +1,250 @@
-
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import api from '../api/axios';
 import {
-  Package,
+  Utensils,
   ArrowRight,
   ShoppingBag,
+  Loader2,
+  Store,
+  CalendarDays,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-function getInitials(name) {
-  if (!name) return '?';
-  return name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
+const STATUS_COLORS = {
+  PENDING: 'bg-yellow-50 text-yellow-700',
+  CONFIRMED: 'bg-blue-50 text-blue-700',
+  PREPARING: 'bg-orange-50 text-orange-700',
+  OUT_FOR_DELIVERY: 'bg-indigo-50 text-indigo-700',
+  DELIVERED: 'bg-green-50 text-green-700',
+  CANCELLED: 'bg-red-50 text-red-700',
+  FAILED: 'bg-red-50 text-red-700',
+};
+
+const COMPLETED_STATUSES = [
+  'DELIVERED',
+  'CANCELLED',
+  'FAILED',
+];
 
 function formatDate(dateStr) {
   if (!dateStr) return 'N/A';
-  return new Date(dateStr).toLocaleDateString('en-US', {
+
+  return new Date(dateStr).toLocaleDateString('en-IN', {
     year: 'numeric',
-    month: 'long',
+    month: 'short',
     day: 'numeric',
   });
 }
 
-function truncateId(id) {
-  if (!id) return '';
-  if (id.length <= 12) return id;
-  return `${id.slice(0, 6)}…${id.slice(-4)}`;
-}
-
-// Deterministic color based on name
-const avatarColors = [
-  'bg-brand-600',
-  'bg-emerald-600',
-  'bg-amber-600',
-  'bg-rose-600',
-  'bg-cyan-600',
-  'bg-violet-600',
-  'bg-teal-600',
-  'bg-pink-600',
-];
-
-
 export default function UserOrder() {
-    const [recentOrders, setRecentOrders] = useState([]);
-    const [loading, setLoading] = useState(true);
+  const [recentOrders, setRecentOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-  const fetchRecentOrders = async () => {
-    try {
-      const { data } = await api.get('/orders/recent');
-      setRecentOrders(data?.data?.orders || []);
-    } catch (err) {
-      toast.error('Failed to fetch recent orders');
-    } finally {
-      setLoading(false);
-    }
-  };
+    const fetchRecentOrders = async () => {
+      try {
+        const { data } = await api.get('/orders/recent');
+        setRecentOrders(data?.data?.orders || []);
+      } catch (err) {
+        setError(true);
+        toast.error(
+          err.response?.data?.message ||
+          'Failed to fetch recent orders'
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  fetchRecentOrders();
-}, []);
-
+    fetchRecentOrders();
+  }, []);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* My Orders */}
-      <div className="card p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">My Recent Orders</h2>
-          {recentOrders.length > 0 && (
-            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
-              {recentOrders.length} order{recentOrders.length !== 1 ? 's' : ''}
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+      {/* Page Header */}
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+          My Orders
+        </h1>
+
+        <p className="mt-1.5 text-sm text-gray-500">
+          View and track your recent food orders.
+        </p>
+      </div>
+
+      {/* Orders Card */}
+      <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+
+        {/* Card Header */}
+        <div className="flex items-center justify-between px-5 sm:px-6 py-5 border-b border-gray-100">
+          <h2 className="text-lg font-semibold text-gray-900">
+            Recent Orders
+          </h2>
+
+          {!loading && !error && (
+            <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+              {recentOrders.length} order
+              {recentOrders.length !== 1 ? 's' : ''}
             </span>
           )}
         </div>
 
         {loading ? (
-            <div className="py-12 text-center text-gray-500">
-                Loading orders...
-            </div>
-            ) : recentOrders.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center mb-4">
-              <ShoppingBag className="w-8 h-8 text-gray-400" />
-            </div>
-            <h3 className="text-sm font-medium text-gray-900">No orders yet</h3>
-            <p className="mt-1 text-sm text-gray-500">
-              When you place orders, they&apos;ll appear here.
+
+          /* Loading State */
+          <div className="flex flex-col items-center justify-center gap-3 py-16">
+            <Loader2 className="h-8 w-8 animate-spin text-[#dc5318]" />
+
+            <p className="text-sm text-gray-500">
+              Loading your orders...
             </p>
+          </div>
+
+        ) : error ? (
+
+          /* Error State */
+          <div className="py-16 text-center">
+            <p className="text-sm font-medium text-red-600">
+              Unable to load your orders.
+            </p>
+            <p className="mt-1 text-sm text-gray-500">
+              Please refresh the page and try again.
+            </p>
+          </div>
+
+        ) : recentOrders.length === 0 ? (
+
+          /* Empty State */
+          <div className="text-center py-16 px-4">
+
+            <div className="w-20 h-20 mx-auto rounded-full bg-orange-50 flex items-center justify-center mb-4">
+              <ShoppingBag className="w-9 h-9 text-[#dc5318]" />
+            </div>
+
+            <h3 className="text-lg font-semibold text-gray-900">
+              No orders yet
+            </h3>
+
+            <p className="mt-2 text-sm text-gray-500">
+              Your delicious food orders will appear here.
+            </p>
+
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 mt-4 text-sm font-medium text-brand-600 hover:text-brand-500 transition-colors"
+              className="inline-flex items-center gap-2 mt-5 rounded-xl bg-[#dc5318] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 transition-colors"
             >
-              Start shopping
+              Explore Menu
               <ArrowRight className="w-4 h-4" />
             </Link>
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-100">
-            {recentOrders.map((order, idx) => (
-              <div
-                key={order.orderId || idx}
-                className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-brand-50 flex items-center justify-center shrink-0">
-                    <Package className="w-4.5 h-4.5 text-brand-600" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
-                      {order?.items?.[0]?.product?.name}  ({order?.items?.[0]?.product?.restaurant?.name})
-                    </p>
-                    <p className="text-xs text-gray-500">{formatDate(order.createdAt)}</p>
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-4 shrink-0">
-                  <span className="text-sm font-semibold text-gray-900">
-                    ${Number(order.totalAmount || 0).toFixed(2)}
-                  </span>
-                  <Link
-                    to={`/orders/${order.orderId}/status`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-500 transition-colors"
-                  >
-                    Track
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+          </div>
+
+        ) : (
+
+          /* Orders List */
+          <div className="divide-y divide-gray-100">
+
+            {recentOrders.map((order) => {
+              const orderId = order.id || order.orderId;
+
+              const productNames = order.items
+                ?.map((item) => item.product?.name)
+                .filter(Boolean)
+                .join(', ');
+
+              const restaurantNames = [
+                ...new Set(
+                  (order.items || [])
+                    .map((item) => item.product?.restaurant?.name)
+                    .filter(Boolean)
+                ),
+              ].join(', ');
+
+              const isCompleted = COMPLETED_STATUSES.includes(
+                order.status
+              );
+
+              return (
+                <div
+                  key={orderId}
+                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-5 sm:px-6 py-5 hover:bg-gray-50/60 transition-colors"
+                >
+
+                  {/* Order Information */}
+                  <div className="flex items-center gap-4 min-w-0">
+
+                    {/* Food Icon */}
+                    <div className="w-14 h-14 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+                      <Utensils className="w-6 h-6 text-[#dc5318]" />
+                    </div>
+
+                    <div className="min-w-0">
+
+                      {/* Product Names */}
+                      <p className="text-sm sm:text-base font-semibold text-gray-900 truncate">
+                        {productNames || 'Food Order'}
+                      </p>
+
+                      {/* Restaurant Name */}
+                      <div className="flex items-center gap-1.5 mt-1 text-sm text-gray-600">
+                        <Store className="w-3.5 h-3.5 shrink-0" />
+
+                        <span className="truncate">
+                          {restaurantNames || 'Restaurant'}
+                        </span>
+                      </div>
+
+                      {/* Order Date */}
+                      <div className="flex items-center gap-1.5 mt-1 text-xs text-gray-400">
+                        <CalendarDays className="w-3.5 h-3.5" />
+                        {formatDate(order.createdAt)}
+                      </div>
+
+                    </div>
+                  </div>
+
+                  {/* Price, Status and Action */}
+                  <div className="flex items-center justify-between sm:justify-end gap-5 shrink-0">
+
+                    <div className="sm:text-right space-y-1.5">
+
+                      {/* Total Amount */}
+                      <p className="text-base font-bold text-gray-900">
+                        ₹{Number(order.totalAmount || 0).toFixed(2)}
+                      </p>
+
+                      {/* Order Status */}
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                          STATUS_COLORS[order.status] ||
+                          'bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        {order.status?.replaceAll('_', ' ') || 'Unknown'}
+                      </span>
+
+                    </div>
+
+                    {/* Track Order */}
+                    <Link
+                      to={`/orders/${orderId}/status`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 px-3 py-2 text-xs font-semibold text-[#dc5318] hover:bg-orange-50 transition-colors whitespace-nowrap"
+                    >
+                      {isCompleted ? 'View Details' : 'Track Order'}
+
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
-
     </div>
   );
 }
