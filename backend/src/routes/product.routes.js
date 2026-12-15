@@ -10,8 +10,8 @@ router.get("/", productController.getProducts);
 router.get("/:id", productController.getProduct);
 
 // Owner & Admin Protected Routes
-router.post("/", authenticateUser, authorizeRoles("OWNER", "ADMIN"), productController.createProduct);
-router.put("/:id", authenticateUser, authorizeRoles("OWNER", "ADMIN"), productController.updateProduct);
+router.post("/", authenticateUser, authorizeRoles("OWNER"), productController.createProduct);
+router.put("/:id", authenticateUser, authorizeRoles("OWNER"), productController.updateProduct);
 router.delete("/:id", authenticateUser, authorizeRoles("OWNER", "ADMIN"), productController.deleteProduct);
 
 export default router;
