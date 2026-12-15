@@ -15,7 +15,7 @@ import api from '../../api/axios';
 
 function StatsCard({ icon: Icon, title, value, iconBg }) {
   return (
-    <div className="card flex items-center gap-4">
+    <div className="card p-5 flex items-center gap-4">
       <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${iconBg}`}>
         <Icon className="h-6 w-6 text-white" />
       </div>
@@ -114,15 +114,15 @@ export default function AdminProducts() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatsCard
           icon={Package}
-          title="Total Products"
+          title="Total Dishes"
           value={totalProducts}
-          iconBg="bg-brand-600"
+          iconBg="bg-[#dc5318]"
         />
         <StatsCard
           icon={PackageCheck}
           title="Total In Stock"
           value={totalInStock}
-          iconBg="bg-green-600"
+          iconBg="bg-emerald-600"
         />
         <StatsCard
           icon={PackageX}
@@ -133,16 +133,12 @@ export default function AdminProducts() {
       </div>
 
       {/* Product Table Card */}
-      <div className="card">
+      <div className="card p-6">
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-xl font-semibold text-gray-900">Products</h2>
-          <Link to="/admin/products/new" className="btn-primary inline-flex items-center gap-2">
-            <Plus className="h-4 w-4" />
-            Add Product
-          </Link>
+          <h2 className="text-xl font-bold text-gray-900">Dishes</h2>
         </div>
-
+s
         {/* Search */}
         <div className="relative mt-4">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -224,20 +220,14 @@ export default function AdminProducts() {
                       {product.category || '—'}
                     </td>
                     <td className="px-4 py-3 font-medium text-gray-900">
-                      ${Number(product.price).toFixed(2)}
+                      ₹{Number(product.price).toFixed(2)}
                     </td>
                     <td className="px-4 py-3">
                       <StockBadge stock={product.stock ?? 0} />
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-2">
-                        <Link
-                          to={`/admin/products/${product.id}/edit`}
-                          className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-brand-50 hover:text-brand-600"
-                          title="Edit"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Link>
+                       
                         <button
                           onClick={() => handleDelete(product.id, product.name)}
                           className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600"

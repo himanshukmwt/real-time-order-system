@@ -1,4 +1,17 @@
 import * as restaurantService from "../services/restaurant.service.js";
+import * as adminService from "../services/admin.service.js";
+
+export const getUsers = async (req, res, next) => {
+  try {
+    const users = await adminService.getAllUsers(req.query.role);
+    return res.status(200).json({
+      success: true,
+      data: { users },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export const getRestaurants = async (req, res, next) => {
   try {

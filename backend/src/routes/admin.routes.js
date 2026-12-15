@@ -7,6 +7,7 @@ const router = Router();
 
 router.use(authenticateUser, authorizeRoles("ADMIN"));
 
+router.get("/users", adminController.getUsers);
 router.get("/restaurants", adminController.getRestaurants);
 router.patch("/restaurants/:id/approve", adminController.approveRestaurant);
 router.patch("/restaurants/:id/reject", adminController.rejectRestaurant);
