@@ -18,9 +18,9 @@ import OwnerDashboard from './pages/owner/OwnerDashboard';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminRestaurants from './pages/admin/AdminRestaurants';
 import AdminProducts from './pages/admin/AdminProducts';
-import AdminProductForm from './pages/admin/AdminProductForm';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminUsers from './pages/admin/AdminUsers';
+import UserOrder from './pages/UserOrder'
 
 // Layout with standard Navbar for customer & owner pages
 function StoreLayout() {
@@ -56,6 +56,7 @@ export default function App() {
         {/* Protected Profile Route (any authenticated role) */}
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
+          <Route path="/userOrder" element={<UserOrder />} />
         </Route>
 
         {/* Protected Owner Route (OWNER only) */}
@@ -73,8 +74,6 @@ export default function App() {
           <Route index element={<AdminRestaurants />} />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="products" element={<AdminProducts />} />
-          <Route path="products/new" element={<AdminProductForm />} />
-          <Route path="products/:id/edit" element={<AdminProductForm />} />
           <Route path="orders" element={<AdminOrders />} />
           <Route path="users" element={<AdminUsers />} />
         </Route>

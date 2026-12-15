@@ -241,7 +241,7 @@ export default function OrderStatus() {
                 Explore Menu
               </Link>
               <Link
-                to="/profile"
+                to="/userOrder"
                 className="btn-secondary inline-flex items-center gap-2"
               >
                 <ClipboardList className="h-4 w-4" />

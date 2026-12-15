@@ -1,5 +1,6 @@
 import * as orderService from "../services/order.service.js";
 
+
 export const createOrder = async (req, res, next) => {
   try {
     const order = await orderService.createOrderFromCart(req.user.userId);
@@ -19,5 +20,22 @@ export const getOrderStatus = async (req, res, next) => {
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     next(error);
+  }
+};
+
+
+
+export const getRecentOrders = async (req, res, next) => {
+  try {
+    const orders = await orderService.getRecentOrders(
+      req.user.userId
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: { orders },
+    });
+  } catch (err) {
+    next(err);
   }
 };

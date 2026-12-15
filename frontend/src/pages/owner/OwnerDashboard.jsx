@@ -14,6 +14,7 @@ import {
   ImageOff,
   ChevronLeft,
   ChevronRight,
+  Lock
 } from 'lucide-react';
 import api from '../../api/axios';
 
@@ -322,14 +323,17 @@ export default function OwnerDashboard() {
             <label htmlFor="rest-name" className="block text-sm font-medium text-gray-700 mb-1">
               Restaurant Name
             </label>
+          <div className='relative'>
             <input
               id="rest-name"
               type="text"
-              required
-              value={settingsForm.name}
+              readOnly
+              value={restaurant.name}
               onChange={(e) => setSettingsForm((p) => ({ ...p, name: e.target.value }))}
-              className="input-field"
+              className="input-field cursor-not-allowed"
             />
+            <Lock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+            </div>
           </div>
 
           <div>

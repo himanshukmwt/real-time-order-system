@@ -5,10 +5,7 @@ import {
   Mail,
   User,
   Shield,
-  Calendar,
-  Package,
-  ArrowRight,
-  ShoppingBag,
+  Calendar
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -61,17 +58,6 @@ function getAvatarColor(name) {
 
 export default function Profile() {
   const { user, logout } = useAuth();
-
-  const recentOrders = useMemo(() => {
-    try {
-      const raw = localStorage.getItem('shopflow_orders');
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }, []);
 
   const handleLogout = () => {
     logout();
@@ -147,71 +133,6 @@ export default function Profile() {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Recent Orders */}
-      <div className="card p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">My Recent Orders</h2>
-          {recentOrders.length > 0 && (
-            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
-              {recentOrders.length} order{recentOrders.length !== 1 ? 's' : ''}
-            </span>
-          )}
-        </div>
-
-        {recentOrders.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center mb-4">
-              <ShoppingBag className="w-8 h-8 text-gray-400" />
-            </div>
-            <h3 className="text-sm font-medium text-gray-900">No orders yet</h3>
-            <p className="mt-1 text-sm text-gray-500">
-              When you place orders, they&apos;ll appear here.
-            </p>
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 mt-4 text-sm font-medium text-brand-600 hover:text-brand-500 transition-colors"
-            >
-              Start shopping
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-100">
-            {recentOrders.map((order, idx) => (
-              <div
-                key={order.orderId || idx}
-                className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-brand-50 flex items-center justify-center shrink-0">
-                    <Package className="w-4.5 h-4.5 text-brand-600" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
-                      #{truncateId(order.orderId)}
-                    </p>
-                    <p className="text-xs text-gray-500">{formatDate(order.createdAt)}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4 shrink-0">
-                  <span className="text-sm font-semibold text-gray-900">
-                    ${Number(order.totalAmount || 0).toFixed(2)}
-                  </span>
-                  <Link
-                    to={`/orders/${order.orderId}/status`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-500 transition-colors"
-                  >
-                    Track
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Logout */}

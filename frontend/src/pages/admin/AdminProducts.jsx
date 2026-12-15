@@ -138,7 +138,7 @@ export default function AdminProducts() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-xl font-bold text-gray-900">Dishes</h2>
         </div>
-s
+
         {/* Search */}
         <div className="relative mt-4">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -178,14 +178,8 @@ s
                     {products.length === 0 ? (
                       <div className="flex flex-col items-center gap-2">
                         <Package className="h-10 w-10 text-gray-300" />
-                        <p>No products yet. Add your first product!</p>
-                        <Link
-                          to="/admin/products/new"
-                          className="btn-primary mt-2 inline-flex items-center gap-2 text-sm"
-                        >
-                          <Plus className="h-4 w-4" />
-                          Add Product
-                        </Link>
+                        <p>No products yet.</p>
+                        
                       </div>
                     ) : (
                       'No products match your search.'

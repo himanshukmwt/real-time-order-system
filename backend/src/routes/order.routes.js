@@ -8,5 +8,6 @@ const router = Router();
 
 router.post("/", authenticateUser, authorizeRoles("USER"), orderLimiter, orderController.createOrder);
 router.get("/:id/status", authenticateUser, authorizeRoles("USER"), orderController.getOrderStatus);
+router.get("/recent", authenticateUser, authorizeRoles("USER"), orderController.getRecentOrders);
 
 export default router;

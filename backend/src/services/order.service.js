@@ -191,3 +191,31 @@ const formatOrderResponse = (order) => {
     updatedAt: order.updatedAt,
   };
 };
+
+export const getRecentOrders = async (userId) => {
+  return await prisma.order.findMany({
+    where: { userId },
+     include: {
+      items: {
+        include: {
+          product: {
+            select: {
+              id: true,
+              name: true,
+              restaurant: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+    take: 5,
+  });
+};

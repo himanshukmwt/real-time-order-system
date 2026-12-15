@@ -76,7 +76,7 @@ export default function Navbar() {
               Explore Menu
             </NavLink>
             {isAuthenticated && isUser && (
-              <NavLink to="/profile" className={navLinkClass}>
+              <NavLink to="/userOrder" className={navLinkClass}>
                 Orders
               </NavLink>
             )}
