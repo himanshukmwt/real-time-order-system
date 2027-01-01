@@ -53,11 +53,33 @@ export const sanitizeUser = (user) => {
 };
 
 
+export const parseDurationToSeconds = (duration, fallbackSeconds) => {
+  if (typeof duration === "number" && Number.isFinite(duration) && duration > 0) {
+    return Math.floor(duration);
+  }
+  if (typeof duration !== "string") return fallbackSeconds;
+
+  const trimmed = duration.trim();
+  if (/^\d+$/.test(trimmed)) return Number(trimmed);
+
+  const match = /^(\d+)([smhd])$/i.exec(trimmed);
+  if (!match) return fallbackSeconds;
+
+  const value = Number(match[1]);
+  const unit = match[2].toLowerCase();
+  const multipliers = { s: 1, m: 60, h: 3600, d: 86400 };
+  return value * multipliers[unit];
+};
+
+export const getRefreshTokenTtlSeconds = () => {
+  return parseDurationToSeconds(process.env.JWT_REFRESH_EXPIRES_IN || "7d", 7 * 24 * 60 * 60);
+};
+
 export const getRefreshTokenCookieOptions = () => {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days 
+    maxAge: getRefreshTokenTtlSeconds() * 1000,
   };
 };

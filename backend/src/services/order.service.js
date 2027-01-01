@@ -81,6 +81,7 @@ export const createOrderFromCart = async (userId) => {
       SELECT id, name, price, stock
       FROM products
       WHERE id IN (${Prisma.join(productIds)})
+      ORDER BY id
       FOR UPDATE
     `;
 

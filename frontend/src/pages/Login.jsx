@@ -90,15 +90,12 @@ export default function Login() {
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                 Password
               </label>
-              <button
-                type="button"
-                onClick={() =>
-                  toast('Password reset is not available yet. Please contact support.')
-                }
+              <Link
+                to="/forgot-password"
                 className="text-xs font-medium text-[#dc5318] hover:text-[#b9410e] transition-colors"
               >
                 Forgot password?
-              </button>
+              </Link>
             </div>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />

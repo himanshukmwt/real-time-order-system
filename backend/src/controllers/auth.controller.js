@@ -1,5 +1,8 @@
 import * as authService from "../services/auth.service.js";
-import { getRefreshTokenCookieOptions } from "../utils/auth.utils.js";
+import {
+  getRefreshTokenCookieOptions,
+  verifyRefreshToken,
+} from "../utils/auth.utils.js";
 import redis from "../config/redis.js";
 
 const blacklistToken = async (token, exp) => {
@@ -9,16 +12,14 @@ const blacklistToken = async (token, exp) => {
   }
 };
 
-
 export const register = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
-    const user = await authService.registerUser({ name, email, password });
+    await authService.registerUser({ name, email, password });
 
-    return res.status(201).json({
+    return res.status(200).json({
       success: true,
-      message: "User registered successfully",
-      data: { user },
+      message: "OTP sent to your email",
     });
   } catch (error) {
     next(error);
@@ -28,7 +29,7 @@ export const register = async (req, res, next) => {
 export const registerOwner = async (req, res, next) => {
   try {
     const { name, email, password, restaurantName, description } = req.body;
-    const { user, restaurant } = await authService.registerOwner({
+    await authService.registerOwner({
       name,
       email,
       password,
@@ -36,10 +37,70 @@ export const registerOwner = async (req, res, next) => {
       description,
     });
 
+    return res.status(200).json({
+      success: true,
+      message: "OTP sent to your email",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const verifyOtp = async (req, res, next) => {
+  try {
+    const { email, otp } = req.body;
+    const data = await authService.verifyRegistrationOtp({ email, otp });
+
     return res.status(201).json({
       success: true,
-      message: "Owner registered successfully",
-      data: { user, restaurant },
+      message: "Email verified successfully",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resendOtp = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    await authService.resendRegistrationOtp({ email });
+
+    return res.status(200).json({
+      success: true,
+      message: "If a pending registration exists for this email, a new OTP has been sent",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const forgotPassword = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    await authService.forgotPassword({ email });
+
+    return res.status(200).json({
+      success: true,
+      message: "If an account with that email exists, a password reset OTP has been sent",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resetPassword = async (req, res, next) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+    await authService.resetPassword({ email, otp, newPassword });
+
+    if (req.cookies?.refreshToken) {
+      res.clearCookie("refreshToken", getRefreshTokenCookieOptions());
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Password reset successful. Please login again.",
     });
   } catch (error) {
     next(error);
@@ -85,20 +146,6 @@ export const refresh = async (req, res, next) => {
     next(error);
   }
 };
-
-// export const logout = (req, res) => {
-
-//   res.clearCookie("refreshToken", {
-//     httpOnly: true,
-//     secure: process.env.NODE_ENV === "production",
-//     sameSite: "lax",
-//   });
-
-//   return res.status(200).json({
-//     success: true,
-//     message: "Logged out successfully",
-//   });
-// };
 
 export const logout = async (req, res, next) => {
   try {

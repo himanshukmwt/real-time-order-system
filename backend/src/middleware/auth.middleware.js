@@ -48,6 +48,14 @@ export const authenticateUser = async(req, res, next) => {
         message: "Token has been revoked. Please login again",
       });
     }
+
+    const pwdChangedAt = await redis.get(`pwdchanged:${decoded.userId}`);
+    if (pwdChangedAt && decoded.iat <= Number(pwdChangedAt)) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login again",
+      });
+    }
   } catch (err) {
     console.error("Blacklist check failed (Redis down?):", err.message);
 

@@ -70,9 +70,12 @@ export default function Register() {
 
     setLoading(true);
     try {
-      await register(formData.name, formData.email, formData.password);
-      toast.success('Account created! Please sign in.');
-      navigate('/login', { replace: true });
+      const res = await register(formData.name, formData.email, formData.password);
+      toast.success(res?.message || 'OTP sent to your email');
+      navigate('/verify-otp', {
+        replace: true,
+        state: { email: formData.email.trim(), isOwner: false },
+      });
     } catch (err) {
       const message =
         err?.response?.data?.message || err?.message || 'Registration failed. Please try again.';

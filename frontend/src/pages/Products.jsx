@@ -252,7 +252,7 @@ export default function Products() {
                 onClick={() => setViewMode('grid')}
                 className={`p-2 rounded-md transition-colors ${
                   viewMode === 'grid'
-                    ? 'bg-brand-100 text-brand-700'
+                    ? 'bg-brand-100 text-orange-700'
                     : 'text-gray-400 hover:text-gray-600'
                 }`}
                 aria-label="Grid view"
@@ -263,7 +263,7 @@ export default function Products() {
                 onClick={() => setViewMode('list')}
                 className={`p-2 rounded-md transition-colors ${
                   viewMode === 'list'
-                    ? 'bg-brand-100 text-brand-700'
+                    ? 'bg-brand-100 text-orange-700'
                     : 'text-gray-400 hover:text-gray-600'
                 }`}
                 aria-label="List view"

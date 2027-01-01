@@ -113,7 +113,7 @@ export default function Cart() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Breadcrumb */}
       <nav className="flex items-center text-sm text-gray-500 mb-6">
-        <Link to="/" className="hover:text-brand-600 transition-colors flex items-center gap-1">
+        <Link to="/" className="hover:text-orange-600 transition-colors flex items-center gap-1">
           <Home className="h-3.5 w-3.5" />
           Home
         </Link>

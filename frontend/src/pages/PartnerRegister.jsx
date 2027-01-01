@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Eye,
   EyeOff,
   Store,
   Loader2,
-  CheckCircle2,
   Info,
   User,
   Mail,
@@ -17,6 +16,7 @@ import AuthShowcaseLayout from '../components/auth/AuthShowcaseLayout';
 
 export default function PartnerRegister() {
   const { user, isAuthenticated, registerOwner } = useAuth();
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -27,7 +27,6 @@ export default function PartnerRegister() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
@@ -63,15 +62,22 @@ export default function PartnerRegister() {
 
     setLoading(true);
     try {
-      await registerOwner({
+      const res = await registerOwner({
         name: formData.name.trim(),
         email: formData.email.trim(),
         password: formData.password,
         restaurantName: formData.restaurantName.trim(),
         description: formData.description.trim() || undefined,
       });
-      setSubmitted(true);
-      toast.success('Application submitted!');
+      toast.success(res?.message || 'OTP sent to your email');
+      navigate('/verify-otp', {
+        replace: true,
+        state: {
+          email: formData.email.trim(),
+          isOwner: true,
+          restaurantName: formData.restaurantName.trim(),
+        },
+      });
     } catch (err) {
       const message =
         err?.response?.data?.message || err?.message || 'Registration failed. Please try again.';
@@ -88,28 +94,6 @@ export default function PartnerRegister() {
       headlineAccent="FoodFlow."
       subtitle="Reach hungry customers nearby, manage your menu easily, and track incoming orders in real time."
     >
-      {submitted ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-600">
-            <CheckCircle2 className="h-8 w-8" />
-          </div>
-          <h2 className="text-2xl font-extrabold text-gray-900">
-            Application submitted, approval pending
-          </h2>
-          <p className="text-sm text-gray-600">
-            Your restaurant <span className="font-semibold">{formData.restaurantName}</span> has been
-            registered and is awaiting admin review. You can sign in anytime to check your status.
-          </p>
-          <div className="pt-2">
-            <Link
-              to="/login"
-              className="inline-flex w-full items-center justify-center rounded-xl bg-[#dc5318] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#c24612] transition-colors"
-            >
-              Go to Login
-            </Link>
-          </div>
-        </div>
-      ) : (
         <div className="space-y-5">
           <div className="text-center">
             <h2 className="text-3xl font-extrabold text-gray-900">Register your restaurant</h2>
@@ -294,7 +278,6 @@ export default function PartnerRegister() {
             </Link>
           </p>
         </div>
-      )}
     </AuthShowcaseLayout>
   );
 }

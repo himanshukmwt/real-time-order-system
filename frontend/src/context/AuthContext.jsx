@@ -68,6 +68,29 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const verifyOtp = useCallback(async ({ email, otp }) => {
+    const { data } = await api.post('/auth/verify-otp', { email, otp });
+    return data;
+  }, []);
+
+  const resendOtp = useCallback(async (email) => {
+    const { data } = await api.post('/auth/resend-otp', { email });
+    return data;
+  }, []);
+
+  const forgotPassword = useCallback(async (email) => {
+    const { data } = await api.post('/auth/forgot-password', { email });
+    return data;
+  }, []);
+
+  const resetPassword = useCallback(async ({ email, otp, newPassword }) => {
+    const { data } = await api.post('/auth/reset-password', { email, otp, newPassword });
+    clearAccessToken();
+    delete api.defaults.headers.common.Authorization;
+    setUser(null);
+    return data;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await api.post('/auth/logout');
@@ -81,8 +104,32 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, isAuthenticated, login, register, registerOwner, logout }),
-    [user, loading, isAuthenticated, login, register, registerOwner, logout],
+    () => ({
+      user,
+      loading,
+      isAuthenticated,
+      login,
+      register,
+      registerOwner,
+      verifyOtp,
+      resendOtp,
+      forgotPassword,
+      resetPassword,
+      logout,
+    }),
+    [
+      user,
+      loading,
+      isAuthenticated,
+      login,
+      register,
+      registerOwner,
+      verifyOtp,
+      resendOtp,
+      forgotPassword,
+      resetPassword,
+      logout,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

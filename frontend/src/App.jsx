@@ -10,6 +10,9 @@ import ProductDetail from './pages/ProductDetail';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PartnerRegister from './pages/PartnerRegister';
+import VerifyOtp from './pages/VerifyOtp';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Cart from './pages/Cart';
 import OrderStatus from './pages/OrderStatus';
 import Profile from './pages/Profile';
@@ -46,6 +49,9 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/partner" element={<PartnerRegister />} />
+        <Route path="/verify-otp" element={<VerifyOtp />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* Protected Customer Routes (USER only) */}
         <Route element={<ProtectedRoute allowedRoles={['USER']} />}>

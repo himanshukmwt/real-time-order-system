@@ -1,4 +1,5 @@
 import redis from "../config/redis.js";
+import { AppError } from "../utils/AppError.js";
 
 const incrementScript = `
   local count = redis.call("INCR", KEYS[1])
