@@ -77,7 +77,7 @@ const setupTopology = async (ch) => {
 export const scheduleReconnect = () => {
   if (reconnectTimer) return;
 
-  const delay = Math.min(1000 * 2 ** reconnectAttempts, 30000);
+  const delay = Math.min(1000 * 2 ** reconnectAttempts, 300000);
 
   reconnectAttempts++;
 

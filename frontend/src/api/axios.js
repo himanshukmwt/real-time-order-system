@@ -57,12 +57,28 @@ api.interceptors.response.use(
     }
 
     // Don't try to refresh if the failing request IS the refresh or login call
-    if (
-      originalRequest.url === '/api/auth/refresh' ||
-      originalRequest.url === '/auth/refresh'
-    ) {
-      return Promise.reject(error);
-    }
+    // if (
+    //   originalRequest.url === '/api/auth/refresh' ||
+    //   originalRequest.url === '/auth/refresh'
+    // ) {
+    //   return Promise.reject(error);
+    // }
+
+    const excludedUrls = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/forgot-password',
+  '/auth/verify-otp',
+];
+
+if (
+  excludedUrls.some((url) =>
+    originalRequest?.url?.includes(url)
+  )
+) {
+  return Promise.reject(error);
+}
 
     // If a refresh is already in flight, queue this request
     if (isRefreshing) {

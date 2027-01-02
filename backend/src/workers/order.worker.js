@@ -13,6 +13,20 @@ import { deleteByPrefix } from "../utils/cache.utils.js";
 import { setOrderStatusCache } from "../utils/orderStatus.utils.js";
 
 import { notifyOrderStatus } from "../services/notification.service.js";
+import { republishStuckOrders } from "../jobs/republishOrders.job.js";
+import { expireStaleOrders } from "../jobs/expireOrders.job.js";
+
+setInterval(() => {
+  republishStuckOrders().catch((err) =>
+    console.error("Republish job failed:", err.message)
+  );
+}, 60 * 1000);
+
+setInterval(() => {
+  expireStaleOrders().catch((err) =>
+    console.error("Expire job failed:", err.message)
+  );
+}, 60 * 1000);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
